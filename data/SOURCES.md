@@ -15,7 +15,7 @@ Publisher: IESO. All files accessed **2026-12-04** with `scripts/00_download_dat
 | `LT2c-1-20260702-Public-Result-Table-With-Individual-Prices.pdf` | LT2 Capacity stream, Window 1, final results with individual prices (July 2, 2026) | 1 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/capacity/LT2c-1-20260702-Public-Result-Table-With-Individual-Prices.pdf |
 | `LT2-W1-results-overview.pdf` | "Results of the IESO's Long-Term 2 Window 1 Energy Stream" (April 2026). **Energy stream only**: used to validate energy-stream totals | 11 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/LT2-W1-results-overview.pdf |
 | `LT1-RFP-results-table-20260417.pdf` | LT1 RFP final results (version dated April 17, 2026), for comparison | 5 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/LT1-RFP-results-table-20260417.pdf |
-| `ELT1-RFP-Selected-Proponents.pdf` | Expedited LT1 (E-LT1) RFP final results, for comparison | 3 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/ELT1-RFP-Selected-Proponents.pdf |
+| `ELT1-RFP-Selected-Proponents.pdf` | Expedited LT1 (E-LT1) RFP final results (page footer dated September 18, 2023), for comparison | 3 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/ELT1-RFP-Selected-Proponents.pdf |
 
 IESO LT RFP landing page (where the LT1/E-LT1 links were found):
 https://www.ieso.ca/Sector-Participants/Resource-Acquisition-and-Contracts/Long-Term-RFP-and-Expedited-Process
