@@ -255,8 +255,9 @@ def main() -> None:
 
     lt2_path = OUT_DIR / "ieso_lt2_projects.csv"
     lt1_path = OUT_DIR / "ieso_lt1_projects.csv"
-    lt2.to_csv(lt2_path, index=False)
-    lt1.to_csv(lt1_path, index=False)
+    # lineterminator="\n": same file on Windows, Mac and Linux.
+    lt2.to_csv(lt2_path, index=False, lineterminator="\n")
+    lt1.to_csv(lt1_path, index=False, lineterminator="\n")
 
     # Short summary in the terminal, to eyeball the result.
     print(f"Saved {lt2_path.relative_to(PROJECT_ROOT)}: {len(lt2)} rows")
