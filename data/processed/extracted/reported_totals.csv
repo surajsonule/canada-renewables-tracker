@@ -1,0 +1,15 @@
+source_table,label,value_1,value_2
+lt2e1_2026-04-09,Total Contract Capacity (MW),1315.10,
+lt2e1_2026-04-09,Total Expected Annual Imputed Production (MWh),"3,020,156.91",
+lt2e1_2026-04-09,Weighted Average Fixed Price,$87.80,
+lt2e1_2026-05-08,Total Contract Capacity (MW),"1,115.10",
+lt2e1_2026-05-08,Total Expected Annual Imputed Production,"2,372,267.31",
+lt2e1_2026-05-08,Weighted Average Fixed Price,$88.84,
+lt2e1_2026-05-08,Weighted Average Fixed Price for Solar,$86.71,
+lt2e1_2026-05-08,Weighted Average Fixed Price for Wind,$94.95,
+lt2c1_2026-07-02,Total Contract Capacity (MW),640.00,
+lt2c1_2026-07-02,Weighted Average Fixed Capacity Payment,$563.48,
+lt1_2026-04-17,Storage Category Total MW,1883.15,1784.22
+lt1_2026-04-17,Storage Category Weighted Average Price ($/MW-business day),$672.32,
+lt1_2026-04-17,Non-Storage Category Total MW,435.99,410.69
+lt1_2026-04-17,Non-Storage Category Weighted Average Price ($/MW-business day),"$1,681.14",

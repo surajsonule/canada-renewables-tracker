@@ -1,0 +1,276 @@
+"""Step 2 of the IESO pipeline: clean the extracted tables into tidy CSVs.
+
+Run:  python scripts/02_clean_ieso.py   (after 01_extract_ieso.py)
+
+Inputs  (data/processed/extracted/):  *_raw.csv from step 1
+Outputs (data/processed/):
+  - ieso_lt2_projects.csv : one row per LT2 Window 1 project (energy + capacity)
+  - ieso_lt1_projects.csv : one row per LT1 project (for comparison)
+
+Every cleaning decision is listed in data/processed/DATA_QUALITY_IESO.md.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+EXTRACTED_DIR = PROJECT_ROOT / "data" / "processed" / "extracted"
+OUT_DIR = PROJECT_ROOT / "data" / "processed"
+
+# ---------------------------------------------------------------------------
+# Cleaning rules (kept here, at the top, so they are easy to find and review)
+# ---------------------------------------------------------------------------
+
+# 1. Technology: IESO's wording -> our standard list.
+#    An unknown value stops the script, so a new label is never silently mislabelled.
+TECHNOLOGY_MAP = {
+    "Solar": "Solar",
+    "Wind": "Wind",
+    "Windpower": "Wind",  # April 2026 table says "Windpower", May 2026 says "Wind"
+    "Storage": "Battery Storage",  # all LT2c-1 storage projects are battery (BESS)
+    "Natural Gas": "Gas",
+    "Biogas": "Other",  # bioenergy is not in our standard list
+}
+ALLOWED_TECHNOLOGIES = ["Solar", "Wind", "Battery Storage", "Gas", "Hydro", "Other"]
+
+# 2. Text that the PDF layout broke, fixed by hand. Each fix was checked against
+#    another IESO document (see DATA_QUALITY_IESO.md).
+TEXT_CORRECTIONS = {
+    # The May 2026 table wraps this numbered company name in the middle of the
+    # number. The April 2026 table and the overview both print "1001285733".
+    "100128573 3 Ontario Inc.": "1001285733 Ontario Inc.",
+}
+
+# 3. Zone names: LT1 writes "South-West", LT2 writes "Southwest" (IESO zone name).
+ZONE_CORRECTIONS = {"South-West": "Southwest"}
+
+# Price units, as printed in the PDF column headers / footnotes.
+ENERGY_PRICE_UNIT = "$/MWh"
+CAPACITY_PRICE_UNIT = "$/MW-business day"
+
+# Final column order of the output files.
+LT2_COLUMNS = [
+    "procurement",
+    "stream",
+    "listing_status",
+    "proponent",
+    "project_name",
+    "energy_source_raw",
+    "technology",
+    "contract_capacity_mw",
+    "expected_annual_production_mwh",
+    "price",
+    "price_unit",
+    "indigenous_participation_pct",
+    "indigenous_communities",
+    "closest_city_town",
+    "municipality",
+    "zone",
+    "source_file",
+]
+LT1_COLUMNS = [
+    "procurement",
+    "lt1_category",
+    "proponent",
+    "qualified_applicant",
+    "project_name",
+    "energy_source_raw",
+    "technology",
+    "nameplate_capacity_mw",
+    "contract_capacity_mw",
+    "price",
+    "price_unit",
+    "indigenous_participation_pct",
+    "indigenous_communities",
+    "municipality",
+    "zone",
+    "source_file",
+]
+
+
+# ---------------------------------------------------------------------------
+# Small helper functions
+# ---------------------------------------------------------------------------
+def text_to_number(column: pd.Series) -> pd.Series:
+    """Convert text like '$1,681.14', '2,372,267.31' or '50.00%' to numbers.
+
+    errors="raise" makes the script stop if a value is not a number after
+    removing $ , and %: better to fail loudly than to get a silent blank.
+    """
+    cleaned = column.astype("string").str.replace(r"[$,%\s]", "", regex=True)
+    cleaned = cleaned.replace("", pd.NA)  # empty cell -> missing
+    return pd.to_numeric(cleaned, errors="raise")
+
+
+def split_indigenous_participation(column: pd.Series) -> pd.DataFrame:
+    """Split '50.00% Chippewas of Nawash ...' into a % number and the names.
+
+    'No Indigenous Participation' -> 0 % and an empty community name.
+    """
+    no_participation = column.str.startswith("No Indigenous Participation")
+    pattern = r"^(?P<pct>\d+(?:\.\d+)?)%\s*(?P<communities>.*)$"
+    parts = column.str.extract(pattern)
+
+    result = pd.DataFrame(index=column.index)
+    result["indigenous_participation_pct"] = pd.to_numeric(parts["pct"])
+    result["indigenous_communities"] = parts["communities"].str.strip()
+    result.loc[no_participation, "indigenous_participation_pct"] = 0.0
+    result.loc[no_participation, "indigenous_communities"] = ""
+
+    # Every row must have been understood by one of the two rules.
+    not_parsed = result["indigenous_participation_pct"].isna()
+    if not_parsed.any():
+        raise ValueError(f"Could not parse: {column[not_parsed].tolist()}")
+    return result
+
+
+def standardise_technology(energy_source: pd.Series) -> pd.Series:
+    """Map IESO's energy source wording to our standard technology list."""
+    unknown = sorted(set(energy_source.dropna()) - set(TECHNOLOGY_MAP))
+    if unknown:
+        raise ValueError(f"Add these energy sources to TECHNOLOGY_MAP: {unknown}")
+    return energy_source.map(TECHNOLOGY_MAP)
+
+
+def clean_common_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Cleaning steps shared by every table."""
+    df = df.copy()
+
+    # Fix text broken by the PDF layout, in every text column.
+    text_columns = df.select_dtypes(include=["object", "string"]).columns
+    df[text_columns] = df[text_columns].replace(TEXT_CORRECTIONS)
+
+    # Numbers stored as text -> numbers.
+    for column in [
+        "contract_capacity_mw",
+        "nameplate_capacity_mw",
+        "expected_annual_production_mwh",
+        "price",
+    ]:
+        if column in df.columns:
+            df[column] = text_to_number(df[column])
+
+    # "50.00% Community name" -> two columns.
+    participation = split_indigenous_participation(df["indigenous_participation"])
+    df = pd.concat([df.drop(columns="indigenous_participation"), participation], axis=1)
+
+    df["zone"] = df["zone"].replace(ZONE_CORRECTIONS)
+    return df
+
+
+# ---------------------------------------------------------------------------
+# One function per procurement
+# ---------------------------------------------------------------------------
+def clean_lt2_energy() -> pd.DataFrame:
+    """LT2 Energy stream (LT2e-1).
+
+    IESO published two tables:
+      - 2026-04-09: 14 selected projects, no individual prices
+      - 2026-05-08: 13 projects, WITH individual prices
+    We keep all 14 projects (the April list matches the overview figures),
+    take prices from the May table, and flag the project that is only in April.
+    """
+    april = clean_common_columns(pd.read_csv(EXTRACTED_DIR / "lt2e1_2026-04-09_raw.csv"))
+    may = clean_common_columns(pd.read_csv(EXTRACTED_DIR / "lt2e1_2026-05-08_raw.csv"))
+
+    # Consistency check: for projects in BOTH tables, the proponent, capacity
+    # and production must be identical. Otherwise IESO changed something
+    # between versions and we need to look before trusting either table.
+    compare_columns = ["proponent", "contract_capacity_mw", "expected_annual_production_mwh"]
+    both = april.merge(may, on="project_name", suffixes=("_apr", "_may"))
+    for column in compare_columns:
+        differs = both[f"{column}_apr"] != both[f"{column}_may"]
+        if differs.any():
+            raise ValueError(
+                f"April and May tables disagree on {column} for: "
+                f"{both.loc[differs, 'project_name'].tolist()}"
+            )
+
+    # Bring the May price (and May file name) onto the April list.
+    may_prices = may[["project_name", "price", "source_file"]].rename(
+        columns={"source_file": "price_source_file"}
+    )
+    energy = april.merge(may_prices, on="project_name", how="left", validate="one_to_one")
+
+    # Every May project must have found its April match.
+    unmatched = set(may["project_name"]) - set(april["project_name"])
+    if unmatched:
+        raise ValueError(f"May projects not found in the April table: {unmatched}")
+
+    in_may = energy["price_source_file"].notna()
+    energy["listing_status"] = "Selected Apr 2026; not in May 2026 table"
+    energy.loc[in_may, "listing_status"] = "In final table"
+    # Record both source files for projects that appear in both tables.
+    energy.loc[in_may, "source_file"] = (
+        energy.loc[in_may, "source_file"] + "; " + energy.loc[in_may, "price_source_file"]
+    )
+
+    energy["procurement"] = "LT2e-1"
+    energy["stream"] = "Energy"
+    energy["price_unit"] = ENERGY_PRICE_UNIT
+    energy["energy_source_raw"] = energy["energy_source"]
+    energy["technology"] = standardise_technology(energy["energy_source"])
+    return energy
+
+
+def clean_lt2_capacity() -> pd.DataFrame:
+    """LT2 Capacity stream (LT2c-1): one table, with individual prices."""
+    capacity = clean_common_columns(pd.read_csv(EXTRACTED_DIR / "lt2c1_2026-07-02_raw.csv"))
+    capacity["procurement"] = "LT2c-1"
+    capacity["stream"] = "Capacity"
+    capacity["listing_status"] = "In final table"
+    capacity["price_unit"] = CAPACITY_PRICE_UNIT
+    capacity["energy_source_raw"] = capacity["energy_source"]
+    capacity["technology"] = standardise_technology(capacity["energy_source"])
+    # Capacity contracts have no expected-production figure.
+    capacity["expected_annual_production_mwh"] = pd.NA
+    return capacity
+
+
+def clean_lt1() -> pd.DataFrame:
+    """LT1 RFP (capacity procurement), for comparison with LT2.
+
+    Storage-category rows have no technology column in the PDF: they are all
+    battery storage projects.
+    """
+    lt1 = clean_common_columns(pd.read_csv(EXTRACTED_DIR / "lt1_2026-04-17_raw.csv"))
+    is_storage = lt1["energy_source"].isna()
+
+    lt1["procurement"] = "LT1"
+    lt1["lt1_category"] = is_storage.map({True: "Storage", False: "Non-Storage"})
+    lt1["energy_source_raw"] = lt1["energy_source"].fillna("Storage")
+    lt1["technology"] = standardise_technology(lt1["energy_source_raw"])
+    lt1["price_unit"] = CAPACITY_PRICE_UNIT
+    return lt1
+
+
+def main() -> None:
+    energy = clean_lt2_energy()
+    capacity = clean_lt2_capacity()
+    lt2 = pd.concat([energy, capacity], ignore_index=True)[LT2_COLUMNS]
+    lt2 = lt2.sort_values(["procurement", "project_name"], ignore_index=True)
+
+    lt1 = clean_lt1()[LT1_COLUMNS].sort_values(["lt1_category", "project_name"], ignore_index=True)
+
+    lt2_path = OUT_DIR / "ieso_lt2_projects.csv"
+    lt1_path = OUT_DIR / "ieso_lt1_projects.csv"
+    lt2.to_csv(lt2_path, index=False)
+    lt1.to_csv(lt1_path, index=False)
+
+    # Short summary in the terminal, to eyeball the result.
+    print(f"Saved {lt2_path.relative_to(PROJECT_ROOT)}: {len(lt2)} rows")
+    summary = lt2.groupby(["procurement", "listing_status", "technology"]).agg(
+        projects=("project_name", "count"), mw=("contract_capacity_mw", "sum")
+    )
+    print(summary.to_string())
+    print(f"Saved {lt1_path.relative_to(PROJECT_ROOT)}: {len(lt1)} rows")
+    print(
+        lt1.groupby(["lt1_category", "technology"])
+        .agg(projects=("project_name", "count"), mw=("contract_capacity_mw", "sum"))
+        .to_string()
+    )
+
+
+if __name__ == "__main__":
+    main()
