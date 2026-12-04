@@ -75,6 +75,15 @@ AESO_PERIODS = [
     ("2025", "01012025", "01012026"),
     ("2026_jan-nov", "01012026", "12012026"),
 ]
+# AESO 2024 Annual Market Statistics (March 2025): its Table 1 gives the official
+# annual average pool prices for 2015-2024, used to validate our averages.
+FILES_TO_DOWNLOAD.append(
+    (
+        RAW_DIR / "aeso" / "2024-Annual-Market-Statistics.pdf",
+        "https://www.aeso.ca/download/listedfiles/2024-Annual-Market-Statistics.pdf",
+    )
+)
+
 for label, begin, end in AESO_PERIODS:
     FILES_TO_DOWNLOAD.append(
         (

@@ -33,7 +33,11 @@ Notes:
 | `aeso_pool_price_2023.csv` | 2023-01-01 HE01 to 2023-12-31 HE24 | 8,760 | 2026-12-04 |
 | `aeso_pool_price_2024.csv` | 2024-01-01 HE01 to 2024-12-31 HE24 | 8,784 (leap year) | 2026-12-04 |
 | `aeso_pool_price_2025.csv` | 2025-01-01 HE01 to 2025-12-31 HE24 | 8,760 | 2026-12-04 |
-| `aeso_pool_price_2026_jan-nov.csv` | 2026-01-01 HE01 to 2026-11-30 HE24 (partial year) | 8,015 (8,016 expected; to investigate in Phase 3) | 2026-12-04 |
+| `aeso_pool_price_2026_jan-nov.csv` | 2026-01-01 HE01 to 2026-11-30 HE24 (partial year) | 8,015 (correct: no fall-back hour in Nov 2026, see "Alberta Time" below) | 2026-12-04 |
+| `2024-Annual-Market-Statistics.pdf` | AESO 2024 Annual Market Statistics (March 2025). Table 1 gives annual average pool prices (2023: $133.63, 2024: $62.78), used to validate our averages | n/a | 2026-12-04 |
+
+Annual statistics URL: https://www.aeso.ca/download/listedfiles/2024-Annual-Market-Statistics.pdf
+(the same URL pattern for 2023 and 2025 returned 404 on 2026-12-04).
 
 - **Publisher:** AESO, Energy Trading System (ETS) public reports, "Historical Pool Price" report.
 - **URL pattern:** `http://ets.aeso.ca/ets_web/ip/Market/Reports/HistoricalPoolPriceReportServlet?beginDate=MMDDYYYY&endDate=MMDDYYYY&contentType=csv`
@@ -43,9 +47,17 @@ Notes:
   - `endDate` is **exclusive**: each request ends on the 1st day of the next period.
   - Times are hour-ending (HE01 = 00:00-01:00) in Alberta local time. On the autumn
     daylight-saving change the repeated hour appears as `02*`
-    (e.g. `11/05/2023 02*`). To be handled in Phase 3.
+    (e.g. `11/05/2023 02*`). On the spring change, HE02 is skipped. Handled in
+    `scripts/03_clean_aeso.py`.
   - The HTTPS version of the ETS site fails the TLS handshake with modern Python,
     so the script uses `http://`.
+
+## Reference documents (facts used in code and tests, not downloaded)
+
+| Fact | Source | Accessed |
+|---|---|---|
+| Alberta pool price: administrative price cap **$1,000/MWh**, offer cap **$999.99/MWh**, offer and price floor **$0/MWh** | AESO, *Pricing Framework Recommendation to the Minister*, July 31, 2020, p. 4: https://www.aeso.ca/assets/Uploads/Pricing-Framework-Recommendation-Report-2020-FINAL4.pdf | 2026-12-04 |
+| **Alberta Time:** from November 1, 2026 Alberta no longer falls back to Mountain Standard Time and stays on UTC−6 year-round | Government of Alberta, "Alberta's new time system (ABT)": https://www.alberta.ca/albertas-new-time-system (found via web search); corroborated by the IANA time zone database 2026f (`tzdata` 2026.6), which has America/Edmonton at UTC−6 after 2026-11-01 | 2026-12-04 |
 - **Other AESO sources (not used, for reference):**
   - Market and System Reporting: https://www.aeso.ca/market/market-and-system-reporting/
   - Data requests (historical hourly files): https://www.aeso.ca/market/market-and-system-reporting/data-requests/
