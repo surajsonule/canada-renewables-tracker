@@ -14,4 +14,6 @@ tzdata==2026.6        # time zone rules (IANA 2026f). MUST include Alberta's mov
 # --- Development tools ---
 ruff==0.17.6          # linter + formatter (code style and common mistakes)
 pytest==9.2.0         # automated data-quality tests
+pycel==1.0b30         # evaluates the Excel workbook's formulas in tests/test_excel.py
+                      # (needs a small ast.Str shim on Python >= 3.14, see that file)
 ipykernel==7.4.0      # lets Jupyter notebooks use this .venv as their kernel

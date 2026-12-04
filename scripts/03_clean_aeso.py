@@ -171,7 +171,9 @@ def summarise(hourly: pd.DataFrame, period_column: str) -> pd.DataFrame:
     )
     summary.insert(2, "missing_hours", summary["hours_in_period"] - summary["hours_with_price"])
     # Averages: simple mean over the hours (each hour counts once), as AESO does.
-    summary["avg_price_cad_mwh"] = summary["avg_price_cad_mwh"].round(2)
+    # 4 decimals (not 2), so that an annual average rebuilt from monthly
+    # averages (e.g. in Excel) is still exact to the cent.
+    summary["avg_price_cad_mwh"] = summary["avg_price_cad_mwh"].round(4)
     summary["avg_ail_demand_mw"] = summary["avg_ail_demand_mw"].round(1)
     return summary.reset_index()
 
