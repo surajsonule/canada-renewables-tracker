@@ -138,7 +138,7 @@ def test_projects_match_processed_tables(projects):
 def test_indigenous_participation_is_a_fraction(projects):
     share = projects["indigenous_participation"].dropna()
     assert share.between(0, 1).all()
-    assert share.max() > 0.01  # really converted from 0-100, not left as percent
+    assert share.max() > 0.01  # really converted from 0-100, not left as a percentage
 
 
 def test_hourly_matches_processed_table(hourly):

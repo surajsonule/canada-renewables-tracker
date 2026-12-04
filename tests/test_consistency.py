@@ -65,6 +65,23 @@ def test_readmes_quote_the_real_number_of_tests():
         assert quoted == {collected}, f"{name} quotes {quoted} tests, pytest finds {collected}"
 
 
+def test_french_readme_uses_non_breaking_spaces():
+    """Canadian French typography (OQLF): a non-breaking space (U+00A0), not a normal one,
+    in 1 955,1 / 88,84 $ / 47 % / 915 MW / 17 h, before ":" and inside « »."""
+    text = (PROJECT_ROOT / "README_FR.md").read_text(encoding="utf-8")
+    prose = re.sub(r"```.*?```|`[^`\n]*`|\]\([^)]*\)", "", text, flags=re.S)
+    rules = {
+        "between digit groups": r"\d (?=\d{3}(?!\d))",
+        "before a unit": r"\d (?=(?:\$|%|MWh?\b|GWh\b|TWh\b|h\b))",
+        "before a colon": r"\S (?=:(?!//))",
+        "inside guillemets": r"« | »",
+    }
+    for rule, pattern in rules.items():
+        found = [prose[max(0, m.start() - 15) : m.end() + 10] for m in re.finditer(pattern, prose)]
+        # In VS Code: replace the space with a non-breaking one (Alt+0160 on Windows)
+        assert not found, f"normal space {rule} in README_FR.md: {found}"
+
+
 @pytest.mark.parametrize("document", DOCUMENTS)
 def test_document_links_exist(document):
     """[text](path) and ![alt](path): every local path must exist."""

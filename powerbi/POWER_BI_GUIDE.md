@@ -316,8 +316,8 @@ IF (
 | Avg Demand MW | Whole number, thousands separator |
 
 **Why `SAMEPERIODLASTYEAR` is fair for 2026:** `dim_date` stops on 2026-11-30, so for
-2026 it compares January-November 2026 with **January-November 2025**, not with the full
-year 2025. (`EXPECTED_VALUES.md` shows 2026 vs Jan-Nov 2025 = $44.11.)
+2026 it compares January–November 2026 with **January–November 2025**, not with the full
+year 2025. (`EXPECTED_VALUES.md` shows 2026 vs Jan–Nov 2025 = $44.11.)
 
 ---
 

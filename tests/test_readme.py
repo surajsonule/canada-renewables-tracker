@@ -26,8 +26,12 @@ def english_money(value: float) -> str:
     return f"${value:,.2f}"  # $1,093.22
 
 
+NBSP = " "  # non-breaking space: Canadian French typography (OQLF)
+
+
 def french_money(value: float) -> str:
-    return f"{value:,.2f}".replace(",", " ").replace(".", ",") + " $"  # 1 093,22 $
+    # 1 093,22 $ with non-breaking spaces, so the number never splits across two lines
+    return f"{value:,.2f}".replace(",", NBSP).replace(".", ",") + NBSP + "$"
 
 
 def weighted(rows: pd.DataFrame, weight: str) -> float:

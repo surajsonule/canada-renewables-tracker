@@ -148,7 +148,7 @@ def build_fact_ieso_projects(lt2: pd.DataFrame, earlier: pd.DataFrame) -> pd.Dat
         projects["procurement"] + "-" + number_in_procurement.map("{:02d}".format)
     )
 
-    # Percent (0-100) -> fraction (0-1): Power BI's % format expects a fraction.
+    # Percentage (0-100) -> fraction (0-1): Power BI's % format expects a fraction.
     projects["indigenous_participation"] = projects["indigenous_participation_pct"] / 100
     projects["has_price"] = projects["price"].notna()
     return projects[PROJECT_COLUMNS]
