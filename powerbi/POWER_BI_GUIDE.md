@@ -52,6 +52,14 @@ Notes on the columns:
 - `indigenous_participation` is a fraction (0.51 = 51%). Format it as a percentage.
 - `datetime_local` is Alberta clock time. It is **not unique**: on fall-back days 01:00
   happens twice (once at `utc_offset` -06:00, then at -07:00). `datetime_utc` is unique.
+- Two ways to say which hour of the day:
+  - `hour_beginning` (0-23): when the hour starts, on the local clock. 17 = 17:00-18:00.
+  - AESO's **hour ending** convention: `hour_ending` (1-24) and `hour_ending_label`
+    ("HE01"-"HE24"). HE18 = 17:00-18:00. On fall-back days the repeated hour is
+    "HE02*" (`is_repeated_hour` = True). On spring-forward days there is no HE02, and
+    HE03 starts at 01:00 (the clock jumps from 02:00 to 03:00).
+  - The "HE" prefix keeps the label as text, so Power BI never tries to read "02*" as a
+    number. `date` + `hour_ending_label` is unique: it is AESO's own way to identify an hour.
 - 2026 covers January to November only. `dim_date[year_label]` shows "2026 (Jan-Nov)".
 
 ---
@@ -70,9 +78,10 @@ Notes on the columns:
 | | `contract_capacity_mw`, `expected_annual_production_mwh`, `price`, `indigenous_participation` | Decimal number |
 | | `has_price` | True/False |
 | fact_aeso_hourly | `datetime_utc`, `datetime_local` | Date/Time |
-| | `utc_offset` | Text |
+| | `utc_offset`, `hour_ending_label` | Text |
 | | `date` | Date |
-| | `hour_beginning` | Whole number |
+| | `hour_beginning`, `hour_ending` | Whole number |
+| | `is_repeated_hour` | True/False |
 | | `pool_price_cad_mwh`, `ail_demand_mw` | Decimal number |
 | dim_procurement | `document_date` | Date |
 | | `procurement_sort` | Whole number |
@@ -243,8 +252,9 @@ Share Of Hours At $0 = DIVIDE ( [Hours At $0], [Hours] )
 
 ```dax
 Avg Price Evening (17:00-20:59) =
--- Hours beginning 17:00 to 20:00: the highest-price hours of the day in this data
--- (see chart 06). Our own definition, not an AESO "on-peak" definition.
+-- Hours beginning 17:00 to 20:00 (= HE18 to HE21 in AESO's hour-ending terms):
+-- the highest-price hours of the day in this data (see chart 06).
+-- Our own definition, not an AESO "on-peak" definition.
 CALCULATE (
     [Avg Pool Price],
     fact_aeso_hourly[hour_beginning] >= 17,
@@ -330,6 +340,11 @@ Expected: E-LT1 $881.09, LT1 $672.32, LT2c-1 $563.48 (LT2e-1 has no storage, so 
 
 For the hour-of-day chart: **Format → X-axis → Type: Categorical**, so all 24 hours show.
 
+**Optional, AESO convention:** use `fact_aeso_hourly[hour_ending]` on the X-axis instead
+(1-24, HE01-HE24). AESO reports and most Alberta market analysts use hour ending.
+To find the repeated fall-back hours, add a table with `datetime_local`, `utc_offset`,
+`hour_ending_label` and `pool_price_cad_mwh`, filtered to `is_repeated_hour` = True (3 rows).
+
 ---
 
 ## 7. Check against the expected values
@@ -345,6 +360,7 @@ not, the most common causes are:
 | Avg Price YoY % is blank | `dim_date` not marked as a date table, or `date` columns not of type Date |
 | Months sort Apr, Aug, Dec… | Sort by column not set (step 3.4) |
 | Prices 100x too large | Decimal separator: reload with locale English (Canada) |
+| Errors in `hour_ending_label` | Its type was changed to a number: set it back to Text |
 
 ---
 

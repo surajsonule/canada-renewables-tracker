@@ -162,9 +162,18 @@ def build_fact_aeso_hourly(hourly: pd.DataFrame) -> pd.DataFrame:
       utc_offset      "-07:00" or "-06:00"
       datetime_utc    UTC time: unique, the safe key (local 01:00 repeats on
                       fall-back days, so datetime_local is NOT unique)
+
+    AESO's own hour label ("01" ... "24", "02*" for the repeated fall-back hour)
+    is kept in three forms:
+      hour_ending_label  "HE01" ... "HE24", "HE02*". The "HE" prefix makes it
+                         plain text, so Power BI does not try to read it as a
+                         number (which fails on "02*"). It also sorts correctly.
+      hour_ending        1-24 as a number, for charts in AESO's convention
+      is_repeated_hour   True only for "02*" (the second 01:00-02:00 hour)
     """
     local = pd.to_datetime(hourly["datetime"], utc=True).dt.tz_convert("America/Edmonton")
     utc = pd.to_datetime(hourly["datetime_utc"], utc=True)
+    label = hourly["hour_ending_label"].str.zfill(2)  # "1" -> "01" (safety), "02*" unchanged
     table = pd.DataFrame(
         {
             "datetime_utc": utc.dt.strftime("%Y-%m-%d %H:%M:%S"),
@@ -172,8 +181,9 @@ def build_fact_aeso_hourly(hourly: pd.DataFrame) -> pd.DataFrame:
             "utc_offset": hourly["datetime"].str[-6:],
             "date": local.dt.strftime("%Y-%m-%d"),
             "hour_beginning": local.dt.hour,
-            # (AESO's hour-ending label is left out: "02*" would break Power BI's
-            # automatic number detection. hour_beginning + utc_offset carry the same info.)
+            "hour_ending_label": "HE" + label,
+            "hour_ending": label.str.rstrip("*").astype(int),
+            "is_repeated_hour": label.str.endswith("*"),
             "pool_price_cad_mwh": hourly["pool_price_cad_mwh"],
             "ail_demand_mw": hourly["ail_demand_mw"],
         }
@@ -321,7 +331,10 @@ def write_expected_values(projects: pd.DataFrame, hourly: pd.DataFrame, dim_date
 def main() -> None:
     lt2 = pd.read_csv(PROCESSED_DIR / "ieso_lt2_projects.csv")
     earlier = pd.read_csv(PROCESSED_DIR / "ieso_lt1_elt1_projects.csv")
-    hourly = pd.read_csv(PROCESSED_DIR / "aeso_pool_price_hourly.csv")
+    # Read the label as text: as numbers, "01" would lose its zero and "02*" would fail.
+    hourly = pd.read_csv(
+        PROCESSED_DIR / "aeso_pool_price_hourly.csv", dtype={"hour_ending_label": str}
+    )
     annual = pd.read_csv(PROCESSED_DIR / "aeso_pool_price_annual.csv")
 
     projects = build_fact_ieso_projects(lt2, earlier)

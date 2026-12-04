@@ -39,7 +39,9 @@ def projects():
 
 @pytest.fixture(scope="module")
 def hourly():
-    return load("fact_aeso_hourly")
+    return pd.read_csv(
+        TABLES_DIR / "fact_aeso_hourly.csv", encoding="utf-8-sig", dtype={"hour_ending_label": str}
+    )
 
 
 @pytest.fixture(scope="module")
@@ -146,6 +148,31 @@ def test_hourly_matches_processed_table(hourly):
         processed["pool_price_cad_mwh"].sum()
     )
     assert hourly["hour_beginning"].between(0, 23).all()
+
+
+def test_hour_ending_label_is_text_in_aeso_format(hourly):
+    """'HE01'...'HE24' or 'HE02*': never a bare number, so Power BI keeps it as text."""
+    labels = hourly["hour_ending_label"]
+    assert labels.str.fullmatch(r"HE(0[1-9]|1\d|2[0-4])\*?").all()
+    assert not hourly.duplicated(subset=["date", "hour_ending_label"]).any()  # AESO's key
+
+
+def test_repeated_hour_only_on_fall_back_days(hourly):
+    repeated = hourly[hourly["is_repeated_hour"]]
+    assert repeated["hour_ending_label"].eq("HE02*").all()
+    # Clocks fell back in 2023-2025; from 2026-11-01 Alberta stays on UTC-6.
+    assert repeated["date"].tolist() == ["2023-11-05", "2024-11-03", "2025-11-02"]
+    assert (hourly["is_repeated_hour"] == hourly["hour_ending_label"].str.endswith("*")).all()
+
+
+def test_hour_ending_matches_hour_beginning(hourly):
+    """HE = hour beginning + 1, except HE03 on spring-forward days: that hour
+    starts at 01:00 because the clock jumps from 02:00 to 03:00 (no HE02)."""
+    spring_days = ["2023-03-12", "2024-03-10", "2025-03-09", "2026-03-08"]
+    mismatch = hourly[hourly["hour_ending"] != hourly["hour_beginning"] + 1]
+    assert sorted(mismatch["date"]) == spring_days
+    assert (mismatch["hour_ending_label"] == "HE03").all()
+    assert (mismatch["hour_beginning"] == 1).all()
 
 
 def test_local_time_plus_offset_equals_utc(hourly):
