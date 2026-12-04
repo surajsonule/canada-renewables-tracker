@@ -166,7 +166,9 @@ def style_plotly(fig, title: str, subtitle: str, source: str, x_title: str, y_ti
 def save_html(fig, name: str) -> None:
     """Small HTML file; plotly.js is loaded from the plotly CDN (needs internet)."""
     HTML_DIR.mkdir(parents=True, exist_ok=True)
-    fig.write_html(HTML_DIR / f"{name}.html", include_plotlyjs="cdn", full_html=True)
+    # div_id: a fixed ID instead of plotly's random one, so rebuilding unchanged
+    # data gives an identical file (no false "modified" files in git).
+    fig.write_html(HTML_DIR / f"{name}.html", include_plotlyjs="cdn", full_html=True, div_id=name)
 
 
 def weighted_average(df: pd.DataFrame, weight: str) -> float:

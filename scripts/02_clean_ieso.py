@@ -163,7 +163,7 @@ def split_zone_location(column: pd.Series) -> pd.DataFrame:
     return parts
 
 
-def standardise_technology(energy_source: pd.Series) -> pd.Series:
+def standardize_technology(energy_source: pd.Series) -> pd.Series:
     """Map IESO's energy source wording to our standard technology list."""
     unknown = sorted(set(energy_source.dropna()) - set(TECHNOLOGY_MAP))
     if unknown:
@@ -225,7 +225,7 @@ def add_categories(df: pd.DataFrame) -> pd.DataFrame:
 
     # Storage rows have no technology column: they are storage by definition.
     df["energy_source_raw"] = df["energy_source"].fillna("Storage")
-    df["technology"] = standardise_technology(df["energy_source_raw"])
+    df["technology"] = standardize_technology(df["energy_source_raw"])
     df["stream"] = "Capacity"  # LT1 and E-LT1 bought capacity, not energy
     df["price_unit"] = CAPACITY_PRICE_UNIT
     return df
@@ -282,7 +282,7 @@ def clean_lt2_energy() -> pd.DataFrame:
     energy["stream"] = "Energy"
     energy["price_unit"] = ENERGY_PRICE_UNIT
     energy["energy_source_raw"] = energy["energy_source"]
-    energy["technology"] = standardise_technology(energy["energy_source"])
+    energy["technology"] = standardize_technology(energy["energy_source"])
     return energy
 
 
@@ -294,7 +294,7 @@ def clean_lt2_capacity() -> pd.DataFrame:
     capacity["listing_status"] = "In final table"
     capacity["price_unit"] = CAPACITY_PRICE_UNIT
     capacity["energy_source_raw"] = capacity["energy_source"]
-    capacity["technology"] = standardise_technology(capacity["energy_source"])
+    capacity["technology"] = standardize_technology(capacity["energy_source"])
     # Capacity contracts have no expected-production figure.
     capacity["expected_annual_production_mwh"] = pd.NA
     return capacity

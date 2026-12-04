@@ -39,11 +39,11 @@ CAPACITY_UNIT = "$/MW-business day"
 EVENING_HOURS = (17, 20)  # hour beginning 17:00 to 20:00, the highest-price hours in our data
 
 # One row per procurement. Dates and file names are those of the documents we used
-# (see data/SOURCES.md), not official programme milestones.
+# (see data/SOURCES.md), not official program milestones.
 PROCUREMENTS = [
     {
         "procurement": "E-LT1",
-        "programme": "Expedited Long-Term 1 RFP (E-LT1)",
+        "program": "Expedited Long-Term 1 RFP (E-LT1)",
         "stream": "Capacity",
         "price_unit": CAPACITY_UNIT,
         "price_weighting": "Contract MW",
@@ -54,7 +54,7 @@ PROCUREMENTS = [
     },
     {
         "procurement": "LT1",
-        "programme": "Long-Term 1 RFP (LT1)",
+        "program": "Long-Term 1 RFP (LT1)",
         "stream": "Capacity",
         "price_unit": CAPACITY_UNIT,
         "price_weighting": "Contract MW",
@@ -65,7 +65,7 @@ PROCUREMENTS = [
     },
     {
         "procurement": "LT2e-1",
-        "programme": "Long-Term 2 RFP, Window 1, Energy stream",
+        "program": "Long-Term 2 RFP, Window 1, Energy stream",
         "stream": "Energy",
         "price_unit": ENERGY_UNIT,
         "price_weighting": "Expected annual production (MWh)",
@@ -76,7 +76,7 @@ PROCUREMENTS = [
     },
     {
         "procurement": "LT2c-1",
-        "programme": "Long-Term 2 RFP, Window 1, Capacity stream",
+        "program": "Long-Term 2 RFP, Window 1, Capacity stream",
         "stream": "Capacity",
         "price_unit": CAPACITY_UNIT,
         "price_weighting": "Contract MW",

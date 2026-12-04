@@ -1,6 +1,6 @@
 # Suivi du marché canadien des énergies renouvelables
 
-**Résultats des appels d'offres de l'Ontario et prix de l'électricité en Alberta, des
+**Résultats des approvisionnements de l'Ontario et prix de l'électricité en Alberta, des
 données publiques à l'analyse.**
 Une chaîne de traitement Python reproductible qui transforme les PDF de résultats de la
 SIERE (IESO) et les prix horaires de l'AESO en jeux de données propres, en classeur Excel,
@@ -18,14 +18,14 @@ prix horaires de l'AESO de janvier 2023 à novembre 2026.
 
 ## Principaux constats
 
-1. **La fenêtre 1 de l'appel d'offres LT2 en Ontario a retenu 1 955 MW** : 915 MW de solaire
+1. **La fenêtre 1 de la demande de propositions LT2 en Ontario a retenu 1 955 MW** : 915 MW de solaire
    (47 %), 640 MW de stockage par batteries et 400 MW d'éolien. Un promoteur retenu du volet
    énergie n'a pas signé son contrat. Le volet énergie a donc contracté **2,37 TWh pour une
    cible de 3,0 TWh**. La SIERE ajoutera l'écart à la fenêtre 2.
 2. **Les contrats d'énergie LT2 coûtent en moyenne 88,84 $/MWh** (13 projets, moyenne
    pondérée par la production prévue). Ils vont de 71,74 $ à 99,90 $/MWh. Le solaire est en
    moyenne à 86,71 $/MWh, et le seul projet éolien sous contrat à 94,95 $/MWh.
-3. **Le prix de la capacité de stockage par batteries a baissé à chaque appel d'offres** :
+3. **Le prix de la capacité de stockage par batteries a baissé à chaque approvisionnement** :
    881,09 $ (E-LT1, 2023), puis 672,32 $ (LT1), puis **563,48 $/MW-jour ouvrable (LT2c-1,
    2026)**. C'est 36 % de moins que E-LT1, comme l'indique aussi la SIERE.
 4. **Le prix moyen du pool en Alberta est passé de 133,63 $/MWh (2023) à 33,84 $/MWh (2026,
@@ -40,11 +40,11 @@ prix horaires de l'AESO de janvier 2023 à novembre 2026.
 
 ---
 
-## 1. Ontario : appels d'offres à long terme de la SIERE
+## 1. Ontario : approvisionnements à long terme de la SIERE
 
 La SIERE (Société indépendante d'exploitation du réseau d'électricité, ou IESO) achète de
-nouvelles sources d'approvisionnement par appels d'offres concurrentiels et offre des
-contrats à long terme :
+nouvelles sources d'approvisionnement par des demandes de propositions (DP, ou *RFP* en
+anglais) concurrentielles et offre des contrats à long terme :
 - **Volet énergie** (LT2e) : les prix des contrats sont en **$/MWh**.
 - **Volet capacité** (LT2c, LT1, E-LT1) : les ressources disponibles aux heures de pointe
   sont payées en **$/MW-jour ouvrable**.
@@ -84,10 +84,10 @@ SIERE).
   reproduisons exactement ses moyennes publiées (88,84 $ au total, 86,71 $ pour le solaire,
   94,95 $ pour l'éolien).
 - Selon la SIERE, le prix moyen pondéré de la fenêtre 1 (87,80 $/MWh, chiffre d'avril) est
-  **inférieur de 21 % à celui du Large Renewable Procurement de 2016** et **de 73 % à celui
-  du programme de tarifs de rachat garantis (FIT)** pour l'éolien et le solaire.
+  **inférieur de 21 % à celui du *Large Renewable Procurement* (LRP) de 2016** et **de 73 %
+  à celui du programme de tarifs de rachat garantis (TRG)** pour l'éolien et le solaire.
 
-### Le stockage par batteries dans trois appels d'offres
+### Le stockage par batteries dans trois approvisionnements
 
 ![Prix de la capacité de stockage par batteries](outputs/charts/png/03_storage_capacity_prices.png)
 
@@ -95,14 +95,14 @@ SIERE).
   baissé de E-LT1 (2023) à LT1, puis à LT2c-1 (2026).
 - Nos chiffres reproduisent l'affirmation de la SIERE : le prix des batteries de LT2c-1 est
   inférieur de 36 % à celui de E-LT1 et de 16 % à celui de LT1.
-- Chaque appel d'offres a ses propres modalités contractuelles et règles. Il s'agit donc
+- Chaque demande de propositions a ses propres modalités contractuelles et règles. Il s'agit donc
   d'une tendance des offres retenues, et non d'un indice de coûts comparable.
 
 ---
 
 ## 2. Alberta : prix du pool de l'AESO, 2023-2026
 
-L'Alberta a un marché de l'énergie seulement (energy-only) : les producteurs reçoivent le
+L'Alberta a un marché de l'énergie seulement (*energy-only*) : les producteurs reçoivent le
 **prix horaire du pool**. Ce prix est plafonné à 1 000 $/MWh, avec un plancher de 0 $/MWh.
 
 ![Prix moyen mensuel du pool en Alberta](outputs/charts/png/04_aeso_monthly_price.png)
@@ -141,11 +141,11 @@ par l'AESO.
 | Sujet | Situation | Source |
 |---|---|---|
 | **Programme LT2 de la SIERE** | Plusieurs fenêtres visant au total 14 TWh d'énergie et 1 600 MW de capacité, avec des contrats de 20 ans. Selon la SIERE, la demande de l'Ontario pourrait augmenter jusqu'à 90 % d'ici 2050. | Synthèse de la fenêtre 1 de LT2, SIERE, avril 2026 |
-| **Fenêtre 2 de LT2** | Appel d'offres et contrats définitifs prévus au **1er trimestre 2027**, propositions au 2e ou 3e trimestre 2027, attribution des contrats au 1er trimestre 2028, mise en service en 2032. La SIERE qualifie ce calendrier d'« approximate and subject to change » (approximatif et sujet à changement). Première fenêtre ouverte aux installations remises à neuf (repowering). Cible préliminaire d'énergie de 1 à 3 TWh, augmentée pour couvrir l'écart de la fenêtre 1. | SIERE, LT2 Window 2 Community Engagement, 8 juillet 2026 |
-| **Restructuration du marché albertain (REM)** | Restructured Energy Market de l'AESO : « Mid-2027: Implementation ... begins » (mise en œuvre à partir du milieu de 2027). Ajoute des **prix marginaux localisés** (LMP : le prix varie selon l'emplacement) et un marché du jour précédent amélioré pour les réserves d'exploitation. Date de mise en service complète : **à vérifier**. | AESO, aperçu du REM et conception finale (août 2025) |
-| **Heure de l'Alberta** | Depuis le 1er novembre 2026, l'Alberta reste à UTC−6 toute l'année (plus de recul de l'heure à l'automne). La chaîne de traitement en tient compte. | Gouvernement de l'Alberta; base IANA tzdata 2026f |
-| **CII fédéral pour les technologies propres** | Crédit d'impôt à l'investissement remboursable pouvant atteindre **30 %** pour les biens admissibles (dont le solaire, l'éolien et le stockage d'énergie fixe) prêts à être mis en service d'ici la fin de 2033. Taux réduit de 10 points si les exigences relatives à la main-d'œuvre ne sont pas respectées. | Agence du revenu du Canada |
-| **CII fédéral pour l'électricité propre** | Crédit remboursable pouvant atteindre **15 %** du coût en capital des biens d'électricité propre admissibles. Offert depuis que le **projet de loi C-15 a reçu la sanction royale le 26 mars 2026**. | Agence du revenu du Canada |
+| **Fenêtre 2 de LT2** | Demande de propositions et contrats définitifs prévus au **1er trimestre 2027**, propositions au 2e ou 3e trimestre 2027, attribution des contrats au 1er trimestre 2028, mise en service en 2032. La SIERE qualifie ce calendrier d'« approximate and subject to change » (approximatif et sujet à changement). Première fenêtre ouverte aux installations rééquipées (*repowering*). Cible préliminaire d'énergie de 1 à 3 TWh, augmentée pour couvrir l'écart de la fenêtre 1. | SIERE, LT2 Window 2 Community Engagement, 8 juillet 2026 |
+| **Restructuration du marché albertain (REM)** | Restructured Energy Market de l'AESO : « Mid-2027: Implementation ... begins » (mise en œuvre à partir du milieu de 2027). Ajoute des **prix marginaux localisés** (*locational marginal pricing*, LMP : le prix varie selon l'emplacement) et un marché du jour précédent (*day-ahead*) amélioré pour les réserves d'exploitation. Date de mise en service complète : **à vérifier**. | AESO, aperçu du REM et conception finale (août 2025) |
+| **Heure de l'Alberta** | Depuis le 1er novembre 2026, l'Alberta reste à UTC−6 toute l'année (plus de recul de l'heure à l'automne). La chaîne de traitement en tient compte. | gouvernement de l'Alberta; base IANA tzdata 2026f |
+| **CII dans les technologies propres (fédéral)** | Crédit d'impôt à l'investissement remboursable pouvant atteindre **30 %** pour les biens admissibles (dont le solaire, l'éolien et le stockage d'énergie fixe) prêts à être mis en service d'ici la fin de 2033. Taux réduit de 10 points si les exigences relatives à la main-d'œuvre ne sont pas respectées. | Agence du revenu du Canada |
+| **CII dans l'électricité propre (fédéral)** | Crédit remboursable pouvant atteindre **15 %** du coût en capital des biens d'électricité propre admissibles. Offert depuis que le **projet de loi C-15 a reçu la sanction royale le 26 mars 2026**. | Agence du revenu du Canada |
 
 Les références complètes (adresses et dates de consultation) sont dans
 [data/SOURCES.md](data/SOURCES.md) (en anglais).
@@ -158,10 +158,10 @@ Les références complètes (adresses et dates de consultation) sont dans
 - **Résultats de la SIERE** (6 PDF) : LT2e-1 d'avril et de mai 2026, LT2c-1 de juillet 2026,
   la synthèse de la fenêtre 1 de LT2, le tableau des résultats de LT1 et les résultats de
   E-LT1 (2023).
-- **AESO**, rapport *Historical Pool Price* du système d'échange (ETS) : 34 319 prix horaires
+- **AESO**, rapport *Historical Pool Price* du système d'échange d'énergie (*Energy Trading System*, ETS) : 34 319 prix horaires
   et la charge interne de l'Alberta (demande), de janvier 2023 à novembre 2026.
 
-Les fichiers bruts sont versionnés dans `data/raw/` et ne sont jamais modifiés. Chaque
+Les fichiers bruts sont conservés dans Git (`data/raw/`) et ne sont jamais modifiés. Chaque
 fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 
 ### Chaîne de traitement
@@ -225,7 +225,7 @@ nettoyage, le traitement de l'heure, les formules Excel, les graphiques et les t
   trois projets E-LT1 dont le nom ne l'indique pas, il s'agit d'une hypothèse (à vérifier).
 - **2026 est une année partielle** (janvier à novembre). Les comparaisons d'une année sur
   l'autre pour 2026 utilisent les mêmes mois de 2025.
-- **Contrats différents :** les prix de différents appels d'offres reflètent des modalités
+- **Contrats différents :** les prix de différentes demandes de propositions reflètent des modalités
   contractuelles différentes. Il faut donc les comparer avec prudence.
 - **Aucune prévision :** ce projet décrit des résultats publiés et des prix passés. Il ne
   prévoit pas les prix et ne modélise pas les revenus des projets.
@@ -272,7 +272,7 @@ data/raw/            fichiers originaux, jamais modifiés (ieso/, aeso/)
 data/processed/      CSV propres et rapports sur la qualité des données
 data/SOURCES.md      chaque source : adresse, éditeur, date de consultation
 scripts/             scripts numérotés de la chaîne de traitement (00 à 06)
-notebooks/           carnets d'exploration
+notebooks/           carnets Jupyter d'exploration
 tests/               tests pytest de qualité des données
 outputs/excel/       classeur Excel
 outputs/charts/      graphiques PNG et HTML

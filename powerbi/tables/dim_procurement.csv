@@ -1,4 +1,4 @@
-﻿procurement,programme,stream,price_unit,price_weighting,results_document,document_date,document_date_note,procurement_sort
+﻿procurement,program,stream,price_unit,price_weighting,results_document,document_date,document_date_note,procurement_sort
 E-LT1,Expedited Long-Term 1 RFP (E-LT1),Capacity,$/MW-business day,Contract MW,ELT1-RFP-Selected-Proponents.pdf,2023-09-18,page footer date,1
 LT1,Long-Term 1 RFP (LT1),Capacity,$/MW-business day,Contract MW,LT1-RFP-results-table-20260417.pdf,2026-04-17,version date of the results table,2
 LT2e-1,"Long-Term 2 RFP, Window 1, Energy stream",Energy,$/MWh,Expected annual production (MWh),LT2e-1-Public-Result-Table-with-Prices-2026-05-08.pdf,2026-05-08,results with prices (results without prices: 2026-04-09),3

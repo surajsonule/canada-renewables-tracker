@@ -152,7 +152,7 @@ def complete_timeline(df: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 # 4. Summaries
 # ---------------------------------------------------------------------------
-def summarise(hourly: pd.DataFrame, period_column: str) -> pd.DataFrame:
+def summarize(hourly: pd.DataFrame, period_column: str) -> pd.DataFrame:
     """Price statistics per period (month or year)."""
     price = hourly["pool_price_cad_mwh"]
     stats = hourly.assign(
@@ -181,7 +181,7 @@ def summarise(hourly: pd.DataFrame, period_column: str) -> pd.DataFrame:
 def build_monthly(hourly: pd.DataFrame) -> pd.DataFrame:
     """One row per calendar month, in Alberta local time."""
     hourly = hourly.assign(month=hourly["datetime"].dt.strftime("%Y-%m"))
-    monthly = summarise(hourly, "month")
+    monthly = summarize(hourly, "month")
     monthly.insert(1, "year", monthly["month"].str[:4].astype(int))
     monthly.insert(2, "month_start", monthly["month"] + "-01")  # a date, for charts
     return monthly
@@ -190,7 +190,7 @@ def build_monthly(hourly: pd.DataFrame) -> pd.DataFrame:
 def build_annual(hourly: pd.DataFrame) -> pd.DataFrame:
     """One row per calendar year, flagging years that are not complete."""
     hourly = hourly.assign(year=hourly["datetime"].dt.year)
-    annual = summarise(hourly, "year")
+    annual = summarize(hourly, "year")
 
     # A year is complete if the data runs from Jan 1 00:00 to Dec 31 23:00 local time.
     first = hourly.groupby("year")["datetime"].min()

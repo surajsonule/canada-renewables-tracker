@@ -126,7 +126,7 @@ Our 2023 and 2024 averages match AESO's published annual averages to the cent.
 
 | Topic | Status | Source |
 |---|---|---|
-| **IESO LT2 programme** | Several windows targeting 14 TWh of energy and 1,600 MW of capacity in total, on 20-year contracts. Ontario's demand could grow by as much as 90% by 2050 (IESO). | IESO LT2 Window 1 overview, April 2026 |
+| **IESO LT2 program** | Several windows targeting 14 TWh of energy and 1,600 MW of capacity in total, on 20-year contracts. Ontario's demand could grow by as much as 90% by 2050 (IESO). | IESO LT2 Window 1 overview, April 2026 |
 | **LT2 Window 2** | Final RFP and contracts expected **Q1 2027**, proposals Q2/Q3 2027, contract awards Q1 2028, commercial operation 2032. IESO calls these "approximate and subject to change". First window open to repowered facilities. Preliminary energy target 1–3 TWh, raised to cover the Window 1 shortfall. | IESO, LT2 Window 2 community engagement, July 8, 2026 |
 | **Alberta market redesign (REM)** | AESO's Restructured Energy Market: "Mid-2027: Implementation ... begins". Adds **locational marginal pricing** (prices vary by location) and an enhanced day-ahead market for operating reserves. Full go-live date: **to verify**. | AESO REM overview and final design (August 2025) |
 | **Alberta Time** | Since November 1, 2026 Alberta stays on UTC−6 all year (no more fall-back hour). The pipeline handles this. | Government of Alberta; IANA tzdata 2026f |
@@ -153,7 +153,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 ```
 00_download_data.py   download raw files (skips files already present)
 01_extract_ieso.py    read the tables out of the IESO PDFs
-02_clean_ieso.py      clean, standardise and combine the IESO projects
+02_clean_ieso.py      clean, standardize and combine the IESO projects
 03_clean_aeso.py      build a complete hourly timeline, then monthly and annual tables
 04_build_excel.py     Excel workbook with live formulas
 05_build_charts.py    PNG and interactive HTML charts
