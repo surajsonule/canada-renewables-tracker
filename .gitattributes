@@ -1,0 +1,10 @@
+# Keep line endings consistent (LF) for code and text files on every OS.
+* text=auto eol=lf
+
+# Raw data must stay byte-for-byte identical to what was downloaded:
+# never convert line endings in these files.
+data/raw/** -text
+*.pdf binary
+*.xlsx binary
+*.pbix binary
+*.png binary

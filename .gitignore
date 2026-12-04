@@ -1,0 +1,20 @@
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Tools ---
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Editors / OS ---
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Office temp / lock files (created while Excel or Power BI has a file open) ---
+~$*
+
+# NOTE: data/raw/ IS committed on purpose (small, public files; makes the
+# project reproducible even if the source websites change).

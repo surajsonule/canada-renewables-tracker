@@ -1,0 +1,15 @@
+# Pinned versions so the project rebuilds identically on another machine.
+# Install with:  python -m pip install -r requirements.txt
+
+# --- Data work ---
+pandas==3.1.2         # tables (DataFrames): load, clean, group, export CSV
+pdfplumber==0.11.11   # read tables out of the IESO PDF files
+openpyxl==3.1.5       # write and format the Excel workbook
+matplotlib==3.11.2    # static PNG charts
+plotly==7.2.0         # interactive HTML charts
+requests==2.34.2      # download files from the web
+
+# --- Development tools ---
+ruff==0.17.6          # linter + formatter (code style and common mistakes)
+pytest==9.2.0         # automated data-quality tests
+ipykernel==7.4.0      # lets Jupyter notebooks use this .venv as their kernel

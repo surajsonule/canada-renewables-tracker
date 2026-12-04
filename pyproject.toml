@@ -1,0 +1,41 @@
+[project]
+name = "canada-renewables-tracker"
+version = "0.1.0"
+description = "Canadian Renewables Market Tracker: IESO LT2 procurement results and AESO pool prices"
+requires-python = ">=3.11"
+
+# ---------------------------------------------------------------------------
+# Ruff: linter (finds mistakes) + formatter (consistent style)
+# Run:  ruff check --fix .   then   ruff format .
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "data", "outputs"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors (basic style problems)
+    "W",   # pycodestyle warnings (whitespace)
+    "F",   # pyflakes (unused imports, undefined names)
+    "I",   # isort (sorted, grouped imports)
+    "B",   # flake8-bugbear (likely bugs)
+    "UP",  # pyupgrade (modern Python syntax)
+    "SIM", # flake8-simplify (simpler code)
+    "PD",  # pandas-vet (common pandas pitfalls)
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks: imports in later cells and bare expressions for display are normal.
+"notebooks/*" = ["E402", "B018"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------------------
+# pytest: automated data checks live in tests/
+# Run:  pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
