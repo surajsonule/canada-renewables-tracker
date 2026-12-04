@@ -496,7 +496,7 @@ def build_summary(wb, lt2: DataSheet, earlier: DataSheet, monthly: DataSheet, an
             "=" + weighted_price(lt2, "price_x_mwh", "expected_annual_production_mwh", final),
             ENERGY_UNIT,
             "Weighted by MWh. Gichigami Wind (200 MW) is in the April table but not the May "
-            "table; reason not stated by IESO",
+            "table; IESO (Jul 2026) says one selected proponent did not execute its contract",
         ],
         fmt,
         names={
@@ -704,8 +704,9 @@ def build_sources_notes(wb) -> None:
         (
             "LT2e-1 'Listing status'",
             "'In final table' = in the May 2026 price table. Gichigami Wind Project is in the "
-            "April 2026 table (and the overview totals) but not in the May table; "
-            "IESO does not say why.",
+            "April 2026 table (and the overview totals) but not in the May table. IESO's "
+            "July 8, 2026 Window 2 presentation (slide 13) says one selected proponent did not "
+            "execute its contract (target missed by ~628 GWh); the project is not named.",
         ),
         (
             "E-LT1 contract capacity",

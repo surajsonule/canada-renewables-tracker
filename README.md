@@ -1,0 +1,264 @@
+# Canadian Renewables Market Tracker
+
+**Ontario procurement results and Alberta power prices, from public data to insight.**
+A reproducible Python pipeline that turns IESO procurement PDFs and AESO hourly price
+data into clean datasets, an Excel workbook, charts, a Power BI model and this brief.
+
+*Version française : [README_FR.md](README_FR.md)*
+
+Data as of December 2026: IESO results published April–July 2026; AESO hourly prices
+January 2023 to November 2026.
+
+---
+
+## Key findings
+
+1. **Ontario's LT2 Window 1 selected 1,955 MW**: 915 MW solar (47%), 640 MW battery
+   storage and 400 MW wind. One selected energy-stream proponent did not sign its contract,
+   so the energy stream contracted **2.37 TWh against a 3.0 TWh target**. IESO will add the
+   shortfall to Window 2.
+2. **LT2 energy contracts average $88.84/MWh** (13 projects, weighted by expected output),
+   ranging from $71.74 to $99.90/MWh. Solar averages $86.71/MWh and the one contracted wind
+   project $94.95/MWh.
+3. **Battery storage capacity prices fell in each procurement**: $881.09 (E-LT1, 2023), then
+   $672.32 (LT1), then **$563.48 per MW-business day (LT2c-1, 2026)**. That is 36% below E-LT1,
+   as IESO also reports.
+4. **Alberta's average pool price fell from $133.63/MWh (2023) to $33.84/MWh (2026,
+   January–November)**, while average demand rose every year (9,851 MW to 10,490 MW).
+5. **Oversupply hours replaced scarcity hours in Alberta.** Hours at a $0 price rose from 47
+   (0.5% of the year) to 927 (11.6%), and hours above $500 fell from 606 to 85.
+6. **The evening still pays.** Hours starting 17:00–20:00 averaged **2.0 times** the overall
+   price in 2026 (1.7 times in 2023). That spread is the value a battery or a flexible load
+   can capture.
+
+---
+
+## 1. Ontario: IESO long-term procurements
+
+The IESO (Ontario's system operator) buys new supply through competitive requests for
+proposals (RFPs) and offers long-term contracts:
+- **Energy stream** (LT2e): contract prices are in **$/MWh**.
+- **Capacity stream** (LT2c, LT1, E-LT1): resources available at peak times are paid in
+  **$/MW-business day**.
+
+These two units can never be compared or averaged together. This project keeps them apart
+throughout.
+
+### LT2 Window 1: what was selected
+
+![LT2 Window 1 contract capacity by technology](outputs/charts/png/01_lt2_mw_by_technology.png)
+
+| Stream | Projects | Contract capacity | Expected production | Weighted average price |
+|---|---:|---:|---:|---:|
+| LT2e-1 Energy, all selected (Apr 2026) | 14 | 1,315.1 MW | 3.02 TWh/yr | $87.80/MWh (IESO overview) |
+| LT2e-1 Energy, in final price table (May 2026) | 13 | 1,115.1 MW | 2.37 TWh/yr | **$88.84/MWh** |
+| LT2c-1 Capacity (Jul 2026) | 3 (all battery storage) | 640.0 MW | n/a | **$563.48/MW-business day** |
+
+**Why two energy rows?**
+- IESO's April 2026 results listed 14 projects. The May 2026 table with prices lists 13:
+  **Gichigami Wind Project** (200 MW) is missing.
+- In July 2026, IESO said one selected proponent "did not execute their awarded Contract",
+  leaving the energy target about 628 GWh short.
+- IESO does not name the project. Gichigami is the only one missing, and the numbers match
+  (3.0 TWh target − 2.37 TWh contracted = 0.63 TWh), so it is very likely Gichigami.
+
+All 17 selected LT2 projects have at least 50% Indigenous participation. 10 of the 14
+energy projects are in Northern Ontario (IESO Northwest and Northeast zones).
+
+### LT2e-1 contract prices
+
+![LT2e-1 contract price per project](outputs/charts/png/02_lt2e1_project_prices.png)
+
+- IESO weights the energy average by expected annual production (MWh). We reproduce its
+  published averages exactly ($88.84 overall, $86.71 solar, $94.95 wind).
+- IESO reports that Window 1's weighted average price ($87.80/MWh, April figure) is **21%
+  lower than the 2016 Large Renewable Procurement** and **73% lower than the Feed-in Tariff
+  (FIT) program** for wind and solar.
+
+### Battery storage across three procurements
+
+![Battery storage capacity prices across IESO procurements](outputs/charts/png/03_storage_capacity_prices.png)
+
+- Capacity prices for battery storage, weighted by contract MW, fell from E-LT1 (2023) to
+  LT1 to LT2c-1 (2026).
+- Our numbers reproduce IESO's statement that the LT2c-1 battery price is 36% below E-LT1 and
+  16% below LT1.
+- Each RFP has its own contract terms and rules, so this is a trend in winning bids, not a
+  like-for-like cost index.
+
+---
+
+## 2. Alberta: AESO pool prices, 2023–2026
+
+Alberta has an energy-only market: generators earn the hourly **pool price**. That price is
+capped at $1,000/MWh and has a floor of $0/MWh.
+
+![Alberta monthly average pool price](outputs/charts/png/04_aeso_monthly_price.png)
+
+| Year | Average pool price | Change vs same period a year earlier | Hours at $0 | Hours above $500 | Average demand |
+|---|---:|---:|---:|---:|---:|
+| 2023 | $133.63/MWh | n/a | 47 | 606 | 9,851 MW |
+| 2024 | $62.78/MWh | −53.0% | 376 | 195 | 10,112 MW |
+| 2025 | $43.68/MWh | −30.4% | 713 | 138 | 10,316 MW |
+| 2026 (Jan–Nov) | $33.84/MWh | −23.3% (vs Jan–Nov 2025: $44.11) | 927 | 85 | 10,490 MW |
+
+Our 2023 and 2024 averages match AESO's published annual averages to the cent.
+
+![Hours at $0 and above $500 per year](outputs/charts/png/05_aeso_price_extremes.png)
+
+![Average pool price by hour of day](outputs/charts/png/06_aeso_hour_of_day.png)
+
+- In every year, prices peak in the hours starting 17:00–19:00 and are lowest at 03:00.
+- The daily shape has kept its evening peak while the overall level has fallen. In relative
+  terms, the evening hours have become *more* valuable: 2.0 times the average in 2026,
+  against 1.7 times in 2023.
+
+**What this means (analysis, not a forecast):**
+- Falling prices with rising demand point to supply growing faster than load. This project
+  does not measure supply, so the cause is not tested here.
+- For merchant (uncontracted) wind and solar, more hours at $0 means more hours of output
+  that earn nothing.
+- For storage and flexible demand, a persistent evening premium is the opportunity.
+
+---
+
+## 3. Market context
+
+| Topic | Status | Source |
+|---|---|---|
+| **IESO LT2 programme** | Several windows targeting 14 TWh of energy and 1,600 MW of capacity in total, on 20-year contracts. Ontario's demand could grow by as much as 90% by 2050 (IESO). | IESO LT2 Window 1 overview, April 2026 |
+| **LT2 Window 2** | Final RFP and contracts expected **Q1 2027**, proposals Q2/Q3 2027, contract awards Q1 2028, commercial operation 2032. IESO calls these "approximate and subject to change". First window open to repowered facilities. Preliminary energy target 1–3 TWh, raised to cover the Window 1 shortfall. | IESO, LT2 Window 2 community engagement, July 8, 2026 |
+| **Alberta market redesign (REM)** | AESO's Restructured Energy Market: "Mid-2027: Implementation ... begins". Adds **locational marginal pricing** (prices vary by location) and an enhanced day-ahead market for operating reserves. Full go-live date: **to verify**. | AESO REM overview and final design (August 2025) |
+| **Alberta Time** | Since November 1, 2026 Alberta stays on UTC−6 all year (no more fall-back hour). The pipeline handles this. | Government of Alberta; IANA tzdata 2026f |
+| **Federal Clean Technology ITC** | Refundable investment tax credit of **up to 30%** for eligible property (including solar, wind and fixed-location energy storage) available for use until the end of 2033. 10 points lower if the labour requirements are not met. | Canada Revenue Agency |
+| **Federal Clean Electricity ITC** | Refundable credit of **up to 15%** of the capital cost of eligible clean electricity property. Available since **Bill C-15 received Royal Assent on March 26, 2026**. | Canada Revenue Agency |
+
+Full references, with URLs and access dates, are in [data/SOURCES.md](data/SOURCES.md).
+
+---
+
+## 4. Data and method
+
+### Sources
+- **IESO results** (6 PDFs): LT2e-1 April and May 2026, LT2c-1 July 2026, the LT2 Window 1
+  overview, the LT1 results table and the E-LT1 results (2023).
+- **AESO** Energy Trading System, *Historical Pool Price* report: 34,319 hourly prices and
+  Alberta Internal Load (demand), January 2023 to November 2026.
+
+The raw files are committed in `data/raw/` and never edited. Every file is listed in
+[data/SOURCES.md](data/SOURCES.md).
+
+### Pipeline
+
+```
+00_download_data.py   download raw files (skips files already present)
+01_extract_ieso.py    read the tables out of the IESO PDFs
+02_clean_ieso.py      clean, standardise and combine the IESO projects
+03_clean_aeso.py      build a complete hourly timeline, then monthly and annual tables
+04_build_excel.py     Excel workbook with live formulas
+05_build_charts.py    PNG and interactive HTML charts
+06_prepare_powerbi.py Power BI star schema, theme and expected values
+```
+
+### Things that needed care
+- **PDF tables without vertical lines.** IESO's PDFs draw only horizontal rules, so standard
+  table detection finds nothing. The script reads the column edges from the rule segments and
+  rebuilds each table (`01_extract_ieso.py`).
+- **Two price units and two weighting methods.**
+  - Energy averages are weighted by expected MWh.
+  - Capacity averages are weighted by contract MW. For E-LT1 this uses the higher of summer
+    and winter capacity: only winter capacity reproduces IESO's $1,093.22 gas average.
+  - The Excel workbook and the Power BI measure refuse to average across units.
+- **Alberta time.** AESO labels hours by "hour ending" in local time:
+  - In spring the hour HE02 does not exist.
+  - In autumn the repeated hour appears as "02*".
+  - Since November 2026 there is no autumn change at all.
+  - The pipeline converts every label to an exact timestamp and keeps UTC as the unique key.
+    Tests check every clock-change day.
+- **Never invent data.** Missing hours stay empty, never filled in. Unclear facts are marked
+  "to verify". A derived number (for example, a back-calculated price) is labelled as an
+  estimate and is not stored in the dataset.
+
+### Validation: published figures reproduced exactly
+
+| Check | Our result | Published figure |
+|---|---|---|
+| LT2e-1 totals, April (14 projects) | 1,315.10 MW; 3,020,156.91 MWh | Same (IESO overview) |
+| LT2e-1 weighted average price, May (13 projects) | $88.84/MWh (solar $86.71, wind $94.95) | Same (IESO results table) |
+| LT2c-1 weighted average price | $563.48/MW-business day | Same |
+| LT1 storage weighted average price | $672.32/MW-business day | Same |
+| E-LT1 storage and gas weighted average prices | $881.09 and $1,093.22/MW-business day | Same |
+| LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
+| AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
+
+These checks run as automated tests: **126 `pytest` tests** cover the extraction, cleaning,
+time handling, the Excel formulas, the charts and the Power BI tables.
+
+---
+
+## 5. Limitations
+
+- **Gichigami Wind:** "very likely" the project that did not sign. That is our inference;
+  IESO does not name it.
+- **Storage technology:** IESO's storage tables do not name the technology. All storage
+  projects are classified as battery storage; for 3 E-LT1 projects whose names do not say
+  so, this is an assumption (to verify).
+- **2026 is a partial year** (January–November). Year-on-year comparisons for 2026 use the
+  same months of 2025.
+- **Different contracts:** prices from different RFPs reflect different contract terms, so
+  compare them with care.
+- **No forecasts:** this project describes published results and past prices. It does not
+  forecast prices or model project revenues.
+
+---
+
+## 6. Outputs
+
+| Output | Where | Open with |
+|---|---|---|
+| Clean datasets | [data/processed/](data/processed/) (`ieso_lt2_projects.csv`, `ieso_lt1_elt1_projects.csv`, `aeso_pool_price_*.csv`) | Excel, any CSV tool |
+| Data-quality reports | [DATA_QUALITY_IESO.md](data/processed/DATA_QUALITY_IESO.md), [DATA_QUALITY_AESO.md](data/processed/DATA_QUALITY_AESO.md) | Any Markdown viewer |
+| Excel workbook | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx): summary, project tables, pivot by technology, AESO monthly, sources | Excel |
+| Charts | [outputs/charts/png/](outputs/charts/png/) (static), [outputs/charts/html/](outputs/charts/html/) (interactive) | Image viewer, browser |
+| Power BI | [powerbi/](powerbi/): star-schema tables, [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures), [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md) | Power BI Desktop |
+
+---
+
+## 7. How to run
+
+Requirements: Python 3.11 or later and Git. The commands are for Windows PowerShell.
+
+```powershell
+git clone <repository-url>
+cd canada-renewables-tracker
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+
+python run_all.py      # rebuild all processed data and outputs from data/raw/
+pytest                 # run the 126 data-quality tests
+```
+
+The raw data is already in the repository, so no download is needed.
+`python scripts/00_download_data.py` re-downloads it. Note that `ieso.ca` may be unreachable
+from outside Canada.
+
+---
+
+## 8. Project structure
+
+```
+data/raw/            original files, never edited (ieso/, aeso/)
+data/processed/      clean CSVs and data-quality reports
+data/SOURCES.md      every source: URL, publisher, date accessed
+scripts/             numbered pipeline scripts (00 to 06)
+notebooks/           exploration notebooks
+tests/               pytest data-quality tests
+outputs/excel/       Excel workbook
+outputs/charts/      PNG and HTML charts
+powerbi/             Power BI tables, theme and guide
+run_all.py           rebuilds everything in order
+```
+
+Built with pandas, pdfplumber, openpyxl, matplotlib, plotly and pytest. Code style is
+checked with Ruff.

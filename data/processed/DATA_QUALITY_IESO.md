@@ -63,8 +63,16 @@ The April 9 table and the overview list 14 projects (1,315.10 MW; 3,020,156.91 M
 weighted average $87.80/MWh). The May 8 table with prices lists 13 (1,115.10 MW;
 2,372,267.31 MWh; $88.84/MWh). The missing project is **Gichigami Wind Project**
 (Gichigami Wind Limited Partnership, 200 MW, 647,889.60 MWh, Nipigon, Northwest zone).
-The overview lists "May 7: Deadline for proponents to execute contracts", but **no
-document in this project states why the project is absent: to verify.**
+The overview lists "May 7: Deadline for proponents to execute contracts".
+
+**Update (2026-12-05):** IESO's *LT2 RFP Window 2 Community Engagement* presentation
+(July 8, 2026, slide 13) states: "One Selected Proponent under the LT2(e-1) did not execute
+their awarded Contract. As a result, the procurement target was not achieved by
+approximately 628 GWh" (contracted 2.37 TWh vs a 3.0 TWh target). IESO does not name the
+proponent, but Gichigami is the only project missing from the May table, and
+3.0 TWh − 2,372,267.31 MWh = 0.628 TWh matches. So Gichigami is **very likely** the
+project that did not sign (inference, not an IESO statement). The IESO will add the
+shortfall to the Window 2 energy target.
 
 *Derived estimate (not in the dataset):* back-calculating from the overview's wind average
 ($89.33, 2 projects) and from the April overall average ($87.80) both imply a Gichigami
