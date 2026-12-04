@@ -249,7 +249,7 @@ nettoyage, le traitement de l'heure, les formules Excel, les graphiques et les t
 Prérequis : Python 3.11 ou plus récent, et Git. Les commandes sont pour Windows PowerShell.
 
 ```powershell
-git clone <adresse-du-dépôt>
+git clone https://github.com/surajsonule/canada-renewables-tracker.git
 cd canada-renewables-tracker
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -260,12 +260,13 @@ pytest                 # exécute les 126 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 
-Les données brutes sont déjà dans le dépôt; aucun téléchargement n'est nécessaire
-(`python run_all.py --download` télécharge d'abord tout fichier brut manquant). Une
-reconstruction à partir des mêmes données produit des fichiers identiques octet pour octet :
-`git status` n'affiche donc que les vrais changements.
-`python scripts/00_download_data.py` les télécharge de nouveau. Notez que `ieso.ca` peut être
-inaccessible depuis l'extérieur du Canada.
+Les données brutes sont déjà dans le dépôt; aucun téléchargement n'est nécessaire.
+`python run_all.py --download` télécharge d'abord tout fichier brut manquant (les fichiers
+déjà présents sont ignorés). Notez que `ieso.ca` peut être inaccessible depuis l'extérieur
+du Canada.
+
+Une reconstruction à partir des mêmes données produit des fichiers identiques octet pour
+octet : `git status` n'affiche donc que les vrais changements.
 
 ---
 
@@ -286,3 +287,14 @@ run_all.py           reconstruit tout, dans l'ordre
 
 Réalisé avec pandas, pdfplumber, openpyxl, matplotlib, plotly et pytest. Le style du code
 est vérifié avec Ruff.
+
+---
+
+## 9. Licence et conditions d'utilisation des données
+
+- **Code** (scripts, tests, carnets) : licence MIT, voir [LICENSE](LICENSE).
+- **Données** : les fichiers de `data/raw/` et les données qui en sont tirées appartiennent à
+  leurs éditeurs et ne sont **pas** visés par la licence MIT. Ils sont reproduits sans
+  modification, à des fins non commerciales et éducatives, selon les conditions
+  d'utilisation de la SIERE et de l'AESO. Mentions de droit d'auteur exigées :
+  [DATA_NOTICE.md](DATA_NOTICE.md) (en anglais).

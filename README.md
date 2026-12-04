@@ -229,7 +229,7 @@ time handling, the Excel formulas, the charts and the Power BI tables.
 Requirements: Python 3.11 or later and Git. The commands are for Windows PowerShell.
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/surajsonule/canada-renewables-tracker.git
 cd canada-renewables-tracker
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -240,11 +240,12 @@ pytest                 # run the 126 data-quality tests
 python run_all.py --test   # both in one step
 ```
 
-The raw data is already in the repository, so no download is needed
-(`python run_all.py --download` fetches any missing raw file first). Rebuilding unchanged
-data gives byte-identical outputs, so `git status` shows only real changes.
-`python scripts/00_download_data.py` re-downloads it. Note that `ieso.ca` may be unreachable
-from outside Canada.
+The raw data is already in the repository, so no download is needed.
+`python run_all.py --download` first fetches any raw file that is missing (it skips existing
+ones); note that `ieso.ca` may be unreachable from outside Canada.
+
+Rebuilding unchanged data gives byte-identical outputs, so `git status` shows only real
+changes.
 
 ---
 
@@ -265,3 +266,13 @@ run_all.py           rebuilds everything in order
 
 Built with pandas, pdfplumber, openpyxl, matplotlib, plotly and pytest. Code style is
 checked with Ruff.
+
+---
+
+## 9. Licence and data terms
+
+- **Code** (scripts, tests, notebooks): MIT licence, see [LICENSE](LICENSE).
+- **Data**: the files in `data/raw/`, and data derived from them, belong to their
+  publishers and are **not** covered by the MIT licence. They are reproduced unmodified for
+  non-commercial, educational use under the IESO and AESO website terms. Required copyright
+  notices: [DATA_NOTICE.md](DATA_NOTICE.md).

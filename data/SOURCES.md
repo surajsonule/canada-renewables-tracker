@@ -76,3 +76,10 @@ Read on 2026-12-05. Short quotes are in the README; documents are not stored in 
 | LMP engagement status "Information & Understanding, Q3 2026" | AESO Engage, *Locational Marginal Pricing* (page updated 17 Nov 2026): https://aesoengage.aeso.ca/locational-marginal-pricing | 2026-12-05 |
 | Clean Technology ITC: rate "up to 30%" for property available for use from March 28, 2023 to Dec 31, 2033; reduced by 10 percentage points without the labour requirements; eligible property includes solar and wind generation equipment and fixed-location electrical energy storage | Canada Revenue Agency: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/business-tax-credits/clean-economy-itc/clean-technology-itc/about-ct-itc.html ; .../clean-technology-itc/claiming-credit-ct-itc/maximize-credit-rate.html ; .../clean-technology-itc/property-qualifies-ct-itc.html | 2026-12-05 |
 | Clean Electricity ITC: refundable, "up to 15%" of the capital cost of eligible clean electricity property; Bill C-15 received Royal Assent on March 26, 2026 | Canada Revenue Agency, *Clean Economy ITCs news and updates* (quarterly newsletter April 2026): https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/business-tax-credits/clean-economy-itc/clean-economy-news-updates.html | 2026-12-05 |
+
+## Terms of use (why the raw files may be included in this repository)
+
+| Publisher | Terms | Accessed |
+|---|---|---|
+| IESO | Website Terms of Use, last updated July 25, 2022: licence to use and reproduce website content, provided the IESO copyright notice is included on all reproductions (notice quoted in `DATA_NOTICE.md`): https://www.ieso.ca/en/Terms-of-Use | 2026-12-05 |
+| AESO | Legal page, "Copyright": material "may be used and copied for non-commercial, personal or educational purposes, provided that the material is not modified and that copyright notices are not deleted": https://www.aeso.ca/legal/ . Terms of the ETS report site itself could not be read (HTTPS fails): to verify | 2026-12-05 |
