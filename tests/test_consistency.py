@@ -1,0 +1,77 @@
+"""Checks that the pieces of the project still fit together.
+
+Run:  pytest tests/test_consistency.py
+
+(1) Every generated text file uses "\n" line endings, so a rebuild gives the same
+bytes on Windows, Mac and Linux (and git shows no false "modified" files).
+(2) The number of tests quoted in both READMEs is the number pytest really finds.
+(3) Every local link in the hand-written documents points to a file that exists.
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Folders written by the scripts, and the text file types inside them
+GENERATED_DIRS = ["data/processed", "outputs/charts/html", "powerbi"]
+TEXT_SUFFIXES = {".csv", ".json", ".md", ".html", ".tmdl", ".pbip", ".pbir", ".pbism"}
+
+# Hand-written documents (paths in links are relative to each document's folder)
+DOCUMENTS = [
+    "README.md",
+    "README_FR.md",
+    "DATA_NOTICE.md",
+    "data/SOURCES.md",
+    "powerbi/POWER_BI_GUIDE.md",
+    "powerbi/EXPECTED_VALUES.md",
+]
+
+
+def generated_text_files() -> list[Path]:
+    files = []
+    for folder in GENERATED_DIRS:
+        for path in (PROJECT_ROOT / folder).rglob("*"):
+            # .pbi/ = Power BI Desktop's own local settings, not written by our scripts
+            if path.is_file() and path.suffix in TEXT_SUFFIXES and ".pbi" not in path.parts:
+                files.append(path)
+    return files
+
+
+def test_generated_files_use_unix_line_endings():
+    files = generated_text_files()
+    assert len(files) > 30, "generated files not found: run python run_all.py first"
+    with_crlf = [str(p.relative_to(PROJECT_ROOT)) for p in files if b"\r\n" in p.read_bytes()]
+    assert not with_crlf, f"Windows line endings (\\r\\n) in: {with_crlf}"
+
+
+def test_readmes_quote_the_real_number_of_tests():
+    # --collect-only lists the tests without running them
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    collected = int(re.search(r"(\d+) tests? collected", result.stdout).group(1))
+    for name in ["README.md", "README_FR.md"]:
+        text = (PROJECT_ROOT / name).read_text(encoding="utf-8")
+        # "142 `pytest` tests", "142 data-quality tests", "142 tests `pytest`"
+        quoted = {int(n) for n in re.findall(r"(\d+) (?:`pytest` |data-quality )?tests\b", text)}
+        assert quoted == {collected}, f"{name} quotes {quoted} tests, pytest finds {collected}"
+
+
+@pytest.mark.parametrize("document", DOCUMENTS)
+def test_document_links_exist(document):
+    """[text](path) and ![alt](path): every local path must exist."""
+    path = PROJECT_ROOT / document
+    targets = re.findall(r"\]\(([^)\s]+)\)", path.read_text(encoding="utf-8"))
+    for target in targets:
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        local = target.split("#")[0]  # drop a #section anchor
+        assert (path.parent / local).exists(), f"{document}: broken link {target}"

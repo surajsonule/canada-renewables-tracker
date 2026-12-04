@@ -229,7 +229,8 @@ def write_theme() -> None:
         "tableAccent": "#257de0",
     }
     path = POWERBI_DIR / "theme.json"
-    path.write_text(json.dumps(theme, indent=2) + "\n", encoding="utf-8")
+    # newline="\n": same bytes on Windows, Mac and Linux (Windows would write \r\n).
+    path.write_text(json.dumps(theme, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("Saved powerbi/theme.json")
 
 
@@ -324,7 +325,7 @@ def write_expected_values(projects: pd.DataFrame, hourly: pd.DataFrame, dim_date
         "",
     ]
     path = POWERBI_DIR / "EXPECTED_VALUES.md"
-    path.write_text("\n".join(lines), encoding="utf-8")
+    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print("Saved powerbi/EXPECTED_VALUES.md")
 
 

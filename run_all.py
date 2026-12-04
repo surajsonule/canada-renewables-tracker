@@ -58,9 +58,10 @@ def main() -> None:
         timings.append(("pytest", run([sys.executable, "-m", "pytest", "-q"], "Run tests")))
 
     print("\n=== Done ===")
+    width = max(len(name) for name, _ in timings)  # widest script name, so columns line up
     for name, seconds in timings:
-        print(f"  {name:<25} {seconds:6.1f} s")
-    print(f"  {'total':<25} {sum(s for _, s in timings):6.1f} s")
+        print(f"  {name:<{width}} {seconds:6.1f} s")
+    print(f"  {'total':<{width}} {sum(s for _, s in timings):6.1f} s")
 
 
 if __name__ == "__main__":

@@ -192,7 +192,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **142 `pytest` tests** cover the extraction, cleaning,
+These checks run as automated tests: **150 `pytest` tests** cover the extraction, cleaning,
 time handling, the Excel formulas, the charts, the Power BI tables and the Power BI report.
 
 ### Power BI report
@@ -252,7 +252,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 142 data-quality tests
+pytest                 # run the 150 data-quality tests
 python run_all.py --test   # both in one step
 ```
 

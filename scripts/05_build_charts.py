@@ -168,7 +168,9 @@ def save_html(fig, name: str) -> None:
     HTML_DIR.mkdir(parents=True, exist_ok=True)
     # div_id: a fixed ID instead of plotly's random one, so rebuilding unchanged
     # data gives an identical file (no false "modified" files in git).
-    fig.write_html(HTML_DIR / f"{name}.html", include_plotlyjs="cdn", full_html=True, div_id=name)
+    html = fig.to_html(include_plotlyjs="cdn", full_html=True, div_id=name)
+    # newline="\n": same bytes on Windows, Mac and Linux (Windows would write \r\n).
+    (HTML_DIR / f"{name}.html").write_text(html, encoding="utf-8", newline="\n")
 
 
 def weighted_average(df: pd.DataFrame, weight: str) -> float:
