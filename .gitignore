@@ -16,5 +16,9 @@ Thumbs.db
 # --- Office temp / lock files (created while Excel or Power BI has a file open) ---
 ~$*
 
+# --- Power BI Desktop: local cache and settings created when you open the .pbip ---
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
 # NOTE: data/raw/ IS committed on purpose (small, public files; makes the
 # project reproducible even if the source websites change).

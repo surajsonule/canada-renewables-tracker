@@ -1,0 +1,48 @@
+table dim_technology
+	lineageTag: d663e721-0459-572a-b62b-b2b586323818
+
+	column technology
+		dataType: string
+		lineageTag: 726e90f5-a36f-5314-a1de-45d2ae1c9f47
+		summarizeBy: none
+		sourceColumn: technology
+		sortByColumn: technology_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column colour_hex
+		dataType: string
+		lineageTag: 49b6acae-d291-57e6-a62f-7b4082f30e31
+		summarizeBy: none
+		sourceColumn: colour_hex
+
+		annotation SummarizationSetBy = Automatic
+
+	column technology_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 10272fda-ad45-5522-99a1-5156a5662c65
+		summarizeBy: none
+		sourceColumn: technology_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_technology = m
+		mode: import
+		source =
+				let
+				    Source = LoadCsv("dim_technology.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"technology", type text},
+				            {"colour_hex", type text},
+				            {"technology_sort", Int64.Type}
+				        },
+				        "en-CA"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

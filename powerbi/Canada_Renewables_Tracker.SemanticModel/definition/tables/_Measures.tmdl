@@ -1,0 +1,155 @@
+table _Measures
+	lineageTag: 721d5c62-324c-507d-a7b2-ac73068669c7
+
+	measure Projects = COUNTROWS ( fact_ieso_projects )
+		formatString: #,0
+		displayFolder: IESO procurement
+		lineageTag: 95c12ecc-dd63-5d31-9e3e-20806ad5c718
+
+	measure 'Contract MW' = SUM ( fact_ieso_projects[contract_capacity_mw] )
+		formatString: #,0.0
+		displayFolder: IESO procurement
+		lineageTag: 96a48d61-5378-58f9-bde2-4240b653eee2
+
+	measure 'Expected Annual MWh' = SUM ( fact_ieso_projects[expected_annual_production_mwh] )
+		formatString: #,0
+		displayFolder: IESO procurement
+		lineageTag: c9a63301-0449-588f-8bfe-3298ac15cd59
+
+	measure 'Projects With Price' = CALCULATE ( [Projects], fact_ieso_projects[has_price] = TRUE () )
+		formatString: #,0
+		displayFolder: IESO procurement
+		lineageTag: ed936d81-ce08-5a5f-abcc-207864157577
+
+	measure 'Share Of MW' =
+			DIVIDE (
+			    [Contract MW],
+			    CALCULATE ( [Contract MW], REMOVEFILTERS ( dim_technology ) )
+			)
+		formatString: 0.0%
+		displayFolder: IESO procurement
+		lineageTag: 84c04d58-6cfe-5241-913b-01261b3c8a0f
+
+	measure 'Price Unit' =
+			CALCULATE (
+			    SELECTEDVALUE ( fact_ieso_projects[price_unit], "Mixed units: select one stream" ),
+			    fact_ieso_projects[has_price] = TRUE ()
+			)
+		displayFolder: IESO procurement
+		lineageTag: 170a2148-ce79-5489-afc6-09ad41db736b
+
+	measure 'Weighted Avg Price' =
+			-- IESO's method: energy prices weighted by expected annual MWh,
+			-- capacity prices weighted by contract MW. Only projects with a published price.
+			-- Returns BLANK if the selection mixes $/MWh and $/MW-business day.
+			VAR PricedProjects =
+			    FILTER ( fact_ieso_projects, fact_ieso_projects[has_price] = TRUE () )
+			VAR Unit =
+			    CALCULATE (
+			        SELECTEDVALUE ( fact_ieso_projects[price_unit] ),
+			        fact_ieso_projects[has_price] = TRUE ()
+			    )
+			VAR EnergyAverage =
+			    DIVIDE (
+			        SUMX ( PricedProjects, fact_ieso_projects[price] * fact_ieso_projects[expected_annual_production_mwh] ),
+			        SUMX ( PricedProjects, fact_ieso_projects[expected_annual_production_mwh] )
+			    )
+			VAR CapacityAverage =
+			    DIVIDE (
+			        SUMX ( PricedProjects, fact_ieso_projects[price] * fact_ieso_projects[contract_capacity_mw] ),
+			        SUMX ( PricedProjects, fact_ieso_projects[contract_capacity_mw] )
+			    )
+			RETURN
+			    SWITCH (
+			        Unit,
+			        "$/MWh", EnergyAverage,
+			        "$/MW-business day", CapacityAverage,
+			        BLANK ()
+			    )
+		formatString: \$#,0.00
+		displayFolder: IESO procurement
+		lineageTag: b5222a09-01aa-56b7-8486-11598730db96
+
+	measure 'Technology Colour' = SELECTEDVALUE ( dim_technology[colour_hex] )
+		displayFolder: IESO procurement
+		lineageTag: 1d28278f-0e96-522c-bab5-48827d7bf9d1
+
+	measure Hours = COUNTROWS ( fact_aeso_hourly )
+		formatString: #,0
+		displayFolder: AESO pool price
+		lineageTag: 9f7fa3e6-e40e-514a-983e-d004c26c6117
+
+	measure 'Avg Pool Price' = AVERAGE ( fact_aeso_hourly[pool_price_cad_mwh] )
+		formatString: \$#,0.00
+		displayFolder: AESO pool price
+		lineageTag: ec152955-03ac-5b20-b857-067f3066794d
+
+	measure 'Max Pool Price' = MAX ( fact_aeso_hourly[pool_price_cad_mwh] )
+		formatString: \$#,0.00
+		displayFolder: AESO pool price
+		lineageTag: d8a71f59-9620-5031-8c47-710c754381d8
+
+	measure 'Hours At $0' = CALCULATE ( [Hours], fact_aeso_hourly[pool_price_cad_mwh] <= 0 )
+		formatString: #,0
+		displayFolder: AESO pool price
+		lineageTag: 22b22795-d916-5c53-b478-75b1ecb6aadc
+
+	measure 'Hours Above $500' = CALCULATE ( [Hours], fact_aeso_hourly[pool_price_cad_mwh] > 500 )
+		formatString: #,0
+		displayFolder: AESO pool price
+		lineageTag: e86a345e-1294-5ac5-be47-7fd22e47e1bc
+
+	measure 'Share Of Hours At $0' = DIVIDE ( [Hours At $0], [Hours] )
+		formatString: 0.0%
+		displayFolder: AESO pool price
+		lineageTag: c06ae3e9-69ec-5c78-8e26-ec5f29d2d864
+
+	measure 'Avg Price Evening (17:00-20:59)' =
+			-- Hours beginning 17:00 to 20:00 (= HE18 to HE21 in AESO's hour-ending terms):
+			-- the highest-price hours of the day in this data (see chart 06).
+			-- Our own definition, not an AESO "on-peak" definition.
+			CALCULATE (
+			    [Avg Pool Price],
+			    fact_aeso_hourly[hour_beginning] >= 17,
+			    fact_aeso_hourly[hour_beginning] <= 20
+			)
+		formatString: \$#,0.00
+		displayFolder: AESO pool price
+		lineageTag: b0b074aa-6fda-58bc-b932-9a3d3476dbc6
+
+	measure 'Avg Demand MW' = AVERAGE ( fact_aeso_hourly[ail_demand_mw] )
+		formatString: #,0
+		displayFolder: AESO pool price
+		lineageTag: 87643499-de23-5034-bd40-34c284bcdd59
+
+	measure 'Avg Price Previous Year' = CALCULATE ( [Avg Pool Price], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: \$#,0.00
+		displayFolder: AESO pool price
+		lineageTag: 178faf16-5074-5feb-a81b-1805e1b2c402
+
+	measure 'Avg Price YoY %' =
+			-- Only meaningful for one year (or part of one year): blank for several years
+			IF (
+			    HASONEVALUE ( dim_date[year] ),
+			    DIVIDE ( [Avg Pool Price] - [Avg Price Previous Year], [Avg Price Previous Year] )
+			)
+		formatString: 0.0%
+		displayFolder: AESO pool price
+		lineageTag: 9662514b-e9b1-53ae-b600-1beb4ed5fb03
+
+	column Measures
+		dataType: string
+		isHidden
+		lineageTag: 127ea510-da2e-5f56-94be-f67e62e55553
+		summarizeBy: none
+		sourceColumn: Measures
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Measures = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

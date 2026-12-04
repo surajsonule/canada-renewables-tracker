@@ -174,6 +174,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 04_build_excel.py     classeur Excel avec formules actives
 05_build_charts.py    graphiques PNG et HTML interactifs
 06_prepare_powerbi.py schéma en étoile Power BI, thème et valeurs attendues
+07_build_powerbi_report.py  rapport Power BI sous forme de projet (PBIP) : modèle, mesures DAX, 3 pages
 ```
 
 ### Points délicats
@@ -211,8 +212,24 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **126 tests `pytest`** couvrent l'extraction, le
-nettoyage, le traitement de l'heure, les formules Excel, les graphiques et les tables Power BI.
+Ces vérifications sont automatisées : **142 tests `pytest`** couvrent l'extraction, le
+nettoyage, le traitement de l'heure, les formules Excel, les graphiques, les tables Power BI
+et le rapport Power BI.
+
+### Rapport Power BI
+
+Le rapport est écrit sous forme de code par `07_build_powerbi_report.py`, en tant que projet
+Power BI (PBIP) : le modèle de données en TMDL et les pages en PBIR, deux formats texte. Il a
+été ouvert dans Power BI Desktop (novembre 2026) et chaque mesure a été comparée à
+[EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md) : toutes les valeurs concordent.
+
+| Approvisionnements en Ontario (LT2e-1 sélectionné) | Prix du stockage par batteries | Prix du pool en Alberta (2026 sélectionnée) |
+|---|---|---|
+| ![Page des approvisionnements en Ontario](powerbi/screenshots/page1.png) | ![Page du stockage par batteries](powerbi/screenshots/page2.png) | ![Page du prix du pool en Alberta](powerbi/screenshots/page3.png) |
+
+Pour l'ouvrir : [powerbi/Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip)
+→ **Accueil → Actualiser** (*Home → Refresh*; les données sont chargées depuis ce dépôt
+GitHub). Détails dans [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (en anglais).
 
 ---
 
@@ -240,7 +257,7 @@ nettoyage, le traitement de l'heure, les formules Excel, les graphiques et les t
 | Rapports sur la qualité des données | [DATA_QUALITY_IESO.md](data/processed/DATA_QUALITY_IESO.md), [DATA_QUALITY_AESO.md](data/processed/DATA_QUALITY_AESO.md) (en anglais) | Visionneuse Markdown |
 | Classeur Excel | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx) : synthèse, tableaux des projets, tableau croisé par technologie, AESO mensuel, sources | Excel |
 | Graphiques | [outputs/charts/png/](outputs/charts/png/) (statiques), [outputs/charts/html/](outputs/charts/html/) (interactifs) | Visionneuse d'images, navigateur |
-| Power BI | [powerbi/](powerbi/) : tables en schéma en étoile, [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (mesures DAX), [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md) | Power BI Desktop |
+| Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip) : le rapport de 3 pages; [powerbi/tables/](powerbi/tables/) : tables en schéma en étoile; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (mesures DAX); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [captures d'écran](powerbi/screenshots/) | Power BI Desktop |
 
 ---
 
@@ -256,7 +273,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 126 tests de qualité des données
+pytest                 # exécute les 142 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 
@@ -281,7 +298,7 @@ notebooks/           carnets Jupyter d'exploration
 tests/               tests pytest de qualité des données
 outputs/excel/       classeur Excel
 outputs/charts/      graphiques PNG et HTML
-powerbi/             tables, thème et guide Power BI
+powerbi/             rapport Power BI (.pbip), tables, thème, guide et captures d'écran
 run_all.py           reconstruit tout, dans l'ordre
 ```
 

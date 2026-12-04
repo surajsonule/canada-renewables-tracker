@@ -1,0 +1,11 @@
+relationship 6d0b80b4-303b-5227-9ab3-1116aa85eaba
+	fromColumn: fact_ieso_projects.procurement
+	toColumn: dim_procurement.procurement
+
+relationship 9e729844-7909-587d-8976-a204723617a3
+	fromColumn: fact_ieso_projects.technology
+	toColumn: dim_technology.technology
+
+relationship d0a8c646-0246-5e0e-8180-bfed600adad0
+	fromColumn: fact_aeso_hourly.date
+	toColumn: dim_date.date

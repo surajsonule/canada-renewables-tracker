@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "alberta_pool_price",
+  "displayName": "Alberta pool price",
+  "visualInteractions": [
+    {
+      "source": "slicer_year",
+      "target": "line_monthly",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_year",
+      "target": "column_extreme_hours",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_year",
+      "target": "line_hour_of_day",
+      "type": "NoFilter"
+    }
+  ],
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

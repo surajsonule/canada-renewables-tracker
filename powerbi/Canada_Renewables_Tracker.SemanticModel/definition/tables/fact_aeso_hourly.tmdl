@@ -1,0 +1,117 @@
+table fact_aeso_hourly
+	lineageTag: 04d906d7-5404-5f1d-8ebb-e9bc856ee2ef
+
+	column datetime_utc
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 28748676-a88f-5d88-93fc-1aa789e91bc8
+		summarizeBy: none
+		sourceColumn: datetime_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column datetime_local
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 53759ae2-680f-5fea-8ab3-c17f501b0f0f
+		summarizeBy: none
+		sourceColumn: datetime_local
+
+		annotation SummarizationSetBy = Automatic
+
+	column utc_offset
+		dataType: string
+		lineageTag: 9670b507-2be5-5194-98f8-f3d695338d9f
+		summarizeBy: none
+		sourceColumn: utc_offset
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 978bb314-228c-5c9b-a3cf-e366f0f1cd80
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hour_beginning
+		dataType: int64
+		formatString: 0
+		lineageTag: d8324943-d47d-5d5b-a4ef-c0e436c46352
+		summarizeBy: none
+		sourceColumn: hour_beginning
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_ending_label
+		dataType: string
+		lineageTag: 1225ab0a-9c7d-5c2b-93ff-d6fa7430b236
+		summarizeBy: none
+		sourceColumn: hour_ending_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_ending
+		dataType: int64
+		formatString: 0
+		lineageTag: ee9c4e73-2a06-544f-b760-7747b73da4f4
+		summarizeBy: none
+		sourceColumn: hour_ending
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_repeated_hour
+		dataType: boolean
+		lineageTag: 264647b5-9480-586e-bca8-f6126b5afaaa
+		summarizeBy: none
+		sourceColumn: is_repeated_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column pool_price_cad_mwh
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 655c991b-54d5-51d3-a699-79981538aec3
+		summarizeBy: average
+		sourceColumn: pool_price_cad_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column ail_demand_mw
+		dataType: double
+		formatString: #,0
+		lineageTag: 43ab698c-8c76-5af3-867a-589255c749a5
+		summarizeBy: average
+		sourceColumn: ail_demand_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_aeso_hourly = m
+		mode: import
+		source =
+				let
+				    Source = LoadCsv("fact_aeso_hourly.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"datetime_utc", type datetime},
+				            {"datetime_local", type datetime},
+				            {"utc_offset", type text},
+				            {"date", type date},
+				            {"hour_beginning", Int64.Type},
+				            {"hour_ending_label", type text},
+				            {"hour_ending", Int64.Type},
+				            {"is_repeated_hour", type logical},
+				            {"pool_price_cad_mwh", type number},
+				            {"ail_demand_mw", type number}
+				        },
+				        "en-CA"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

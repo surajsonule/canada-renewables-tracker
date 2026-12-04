@@ -158,6 +158,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 04_build_excel.py     Excel workbook with live formulas
 05_build_charts.py    PNG and interactive HTML charts
 06_prepare_powerbi.py Power BI star schema, theme and expected values
+07_build_powerbi_report.py  Power BI report as a project (PBIP): model, DAX measures, 3 pages
 ```
 
 ### Things that needed care
@@ -191,8 +192,23 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **126 `pytest` tests** cover the extraction, cleaning,
-time handling, the Excel formulas, the charts and the Power BI tables.
+These checks run as automated tests: **142 `pytest` tests** cover the extraction, cleaning,
+time handling, the Excel formulas, the charts, the Power BI tables and the Power BI report.
+
+### Power BI report
+
+The report is written as code by `07_build_powerbi_report.py`, as a Power BI Project (PBIP):
+the data model in TMDL and the pages in PBIR, both plain text. It was opened in Power BI
+Desktop (November 2026) and every measure was checked against
+[EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md): all values match.
+
+| Ontario procurement (LT2e-1 selected) | Battery storage prices | Alberta pool price (2026 selected) |
+|---|---|---|
+| ![Ontario procurement page](powerbi/screenshots/page1.png) | ![Battery storage page](powerbi/screenshots/page2.png) | ![Alberta pool price page](powerbi/screenshots/page3.png) |
+
+To open it: [powerbi/Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip)
+→ **Home → Refresh** (the data loads from this repository on GitHub). Details in
+[POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md).
 
 ---
 
@@ -220,7 +236,7 @@ time handling, the Excel formulas, the charts and the Power BI tables.
 | Data-quality reports | [DATA_QUALITY_IESO.md](data/processed/DATA_QUALITY_IESO.md), [DATA_QUALITY_AESO.md](data/processed/DATA_QUALITY_AESO.md) | Any Markdown viewer |
 | Excel workbook | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx): summary, project tables, pivot by technology, AESO monthly, sources | Excel |
 | Charts | [outputs/charts/png/](outputs/charts/png/) (static), [outputs/charts/html/](outputs/charts/html/) (interactive) | Image viewer, browser |
-| Power BI | [powerbi/](powerbi/): star-schema tables, [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures), [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md) | Power BI Desktop |
+| Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip): the 3-page report; [powerbi/tables/](powerbi/tables/): star-schema tables; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [screenshots](powerbi/screenshots/) | Power BI Desktop |
 
 ---
 
@@ -236,7 +252,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 126 data-quality tests
+pytest                 # run the 142 data-quality tests
 python run_all.py --test   # both in one step
 ```
 
@@ -260,7 +276,7 @@ notebooks/           exploration notebooks
 tests/               pytest data-quality tests
 outputs/excel/       Excel workbook
 outputs/charts/      PNG and HTML charts
-powerbi/             Power BI tables, theme and guide
+powerbi/             Power BI report (.pbip), tables, theme, guide and screenshots
 run_all.py           rebuilds everything in order
 ```
 

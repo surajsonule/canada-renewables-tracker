@@ -1,0 +1,104 @@
+table dim_procurement
+	lineageTag: 1b677d93-113d-56d5-a5a7-cefe7bbd83cc
+
+	column procurement
+		dataType: string
+		lineageTag: 28babc55-5452-52c8-92f0-5ad664b83fe5
+		summarizeBy: none
+		sourceColumn: procurement
+		sortByColumn: procurement_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column program
+		dataType: string
+		lineageTag: 59ae501b-ea08-5b19-bf82-9e5b06967f86
+		summarizeBy: none
+		sourceColumn: program
+
+		annotation SummarizationSetBy = Automatic
+
+	column stream
+		dataType: string
+		lineageTag: 900acd31-c1b4-57fa-9cd2-7275b0ae8787
+		summarizeBy: none
+		sourceColumn: stream
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_unit
+		dataType: string
+		lineageTag: 7c993816-c7d7-5c6a-93e7-e7b3a5b014de
+		summarizeBy: none
+		sourceColumn: price_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_weighting
+		dataType: string
+		lineageTag: 1042c82d-f07b-5e5b-a315-64724cf7cadc
+		summarizeBy: none
+		sourceColumn: price_weighting
+
+		annotation SummarizationSetBy = Automatic
+
+	column results_document
+		dataType: string
+		lineageTag: 32ec230e-e7bc-5847-89d7-3d50cae9d372
+		summarizeBy: none
+		sourceColumn: results_document
+
+		annotation SummarizationSetBy = Automatic
+
+	column document_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c424e4ed-8534-522c-b86b-4e8964498e13
+		summarizeBy: none
+		sourceColumn: document_date
+
+		annotation SummarizationSetBy = Automatic
+		annotation UnderlyingDateTimeDataType = Date
+
+	column document_date_note
+		dataType: string
+		lineageTag: 799d33f1-e5b6-5e84-8520-7bccbccc76fe
+		summarizeBy: none
+		sourceColumn: document_date_note
+
+		annotation SummarizationSetBy = Automatic
+
+	column procurement_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 4bebd024-8b3f-56f1-8750-700932136e83
+		summarizeBy: none
+		sourceColumn: procurement_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_procurement = m
+		mode: import
+		source =
+				let
+				    Source = LoadCsv("dim_procurement.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"procurement", type text},
+				            {"program", type text},
+				            {"stream", type text},
+				            {"price_unit", type text},
+				            {"price_weighting", type text},
+				            {"results_document", type text},
+				            {"document_date", type date},
+				            {"document_date_note", type text},
+				            {"procurement_sort", Int64.Type}
+				        },
+				        "en-CA"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

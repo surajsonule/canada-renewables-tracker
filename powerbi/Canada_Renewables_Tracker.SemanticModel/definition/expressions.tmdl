@@ -1,0 +1,26 @@
+/// Where the CSV files are read from: a web address or a local folder ending with \
+expression DataLocation = "https://raw.githubusercontent.com/surajsonule/canada-renewables-tracker/main/powerbi/tables/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 383e7ece-122a-5c0f-a813-f93988895519
+
+	annotation PBI_ResultType = Text
+
+/// Reads one CSV file from DataLocation (UTF-8, header row, empty cells as null)
+expression LoadCsv =
+		(fileName as text) as table =>
+		let
+		    // DataLocation is a web address (default: this project's GitHub repository)
+		    // or a local folder path ending with a backslash, for example C:\...\powerbi\tables\
+		    Raw =
+		        if Text.StartsWith(DataLocation, "http") then
+		            Web.Contents(DataLocation & fileName)
+		        else
+		            File.Contents(DataLocation & fileName),
+		    Csv = Csv.Document(Raw, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
+		    // Empty cells become null (blank in Power BI) instead of empty text
+		    Cleaned = Table.TransformColumns(Promoted, {}, each if _ = "" then null else _)
+		in
+		    Cleaned
+	lineageTag: 7292fa7b-f083-5dd3-a82a-1fdb8200a909
+
+	annotation PBI_ResultType = Function

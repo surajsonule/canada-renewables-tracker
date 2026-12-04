@@ -1,0 +1,204 @@
+table fact_ieso_projects
+	lineageTag: 62eff606-d758-55b7-8d33-bf997581fc65
+
+	column project_id
+		dataType: string
+		lineageTag: 087ee52e-0372-5149-90cd-e7a18ce9349e
+		summarizeBy: none
+		sourceColumn: project_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column procurement
+		dataType: string
+		isHidden
+		lineageTag: 775f539e-39c3-53aa-98d3-8b7faa6e5533
+		summarizeBy: none
+		sourceColumn: procurement
+
+		annotation SummarizationSetBy = Automatic
+
+	column stream
+		dataType: string
+		lineageTag: 4e30e02b-6cb8-5b6b-818f-b56a175d2f75
+		summarizeBy: none
+		sourceColumn: stream
+
+		annotation SummarizationSetBy = Automatic
+
+	column listing_status
+		dataType: string
+		lineageTag: cdf5a4da-6a1d-5293-976c-7142de4c7a46
+		summarizeBy: none
+		sourceColumn: listing_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: cd64f599-e0f1-5f2f-a3a4-898a7e48a0c2
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column storage_subcategory
+		dataType: string
+		lineageTag: 88dd3234-5f50-59f0-9578-bbc469e9fb1c
+		summarizeBy: none
+		sourceColumn: storage_subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column proponent
+		dataType: string
+		lineageTag: 01f2b64e-6ea6-5566-be98-90022e3dd9d9
+		summarizeBy: none
+		sourceColumn: proponent
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_name
+		dataType: string
+		lineageTag: 6b880759-a9f6-5359-a1a0-7f0039fba8ef
+		summarizeBy: none
+		sourceColumn: project_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column technology
+		dataType: string
+		isHidden
+		lineageTag: bbeffc56-55a6-5319-8cb8-50e696dd7717
+		summarizeBy: none
+		sourceColumn: technology
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_capacity_mw
+		dataType: double
+		formatString: #,0.0##
+		lineageTag: 3024ceb3-8be4-5fe2-bfab-bb18cae628fc
+		summarizeBy: sum
+		sourceColumn: contract_capacity_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_annual_production_mwh
+		dataType: double
+		formatString: #,0
+		lineageTag: 91fd0518-ccd1-5170-aaea-9571efdf4cf5
+		summarizeBy: sum
+		sourceColumn: expected_annual_production_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 00693d39-504b-56dd-a1b9-006511b768c6
+		summarizeBy: none
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_unit
+		dataType: string
+		lineageTag: 7386f7fa-64e6-56be-ada8-ec51ce7afb55
+		summarizeBy: none
+		sourceColumn: price_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_price
+		dataType: boolean
+		lineageTag: da3cc184-0d63-5e22-8d06-5805e70574a3
+		summarizeBy: none
+		sourceColumn: has_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column indigenous_participation
+		dataType: double
+		formatString: 0%
+		lineageTag: e9515557-a71b-5f9e-b3e9-2f07c8fed8b4
+		summarizeBy: none
+		sourceColumn: indigenous_participation
+
+		annotation SummarizationSetBy = Automatic
+
+	column indigenous_communities
+		dataType: string
+		lineageTag: a5c3dd91-8c5b-5ba4-8a7b-698b6781c1e8
+		summarizeBy: none
+		sourceColumn: indigenous_communities
+
+		annotation SummarizationSetBy = Automatic
+
+	column municipality
+		dataType: string
+		lineageTag: a00ec6c0-eb4e-53ef-bfa7-8b29ba82f07e
+		summarizeBy: none
+		sourceColumn: municipality
+
+		annotation SummarizationSetBy = Automatic
+
+	column closest_city_town
+		dataType: string
+		lineageTag: b5b613ee-592a-5eaa-8639-e9b2d01264f7
+		summarizeBy: none
+		sourceColumn: closest_city_town
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone
+		dataType: string
+		lineageTag: 712f97ab-850b-5237-8ea5-26417c644651
+		summarizeBy: none
+		sourceColumn: zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_file
+		dataType: string
+		lineageTag: a1686330-29e7-56ff-a039-7433f4c48ca1
+		summarizeBy: none
+		sourceColumn: source_file
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_ieso_projects = m
+		mode: import
+		source =
+				let
+				    Source = LoadCsv("fact_ieso_projects.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"project_id", type text},
+				            {"procurement", type text},
+				            {"stream", type text},
+				            {"listing_status", type text},
+				            {"category", type text},
+				            {"storage_subcategory", type text},
+				            {"proponent", type text},
+				            {"project_name", type text},
+				            {"technology", type text},
+				            {"contract_capacity_mw", type number},
+				            {"expected_annual_production_mwh", type number},
+				            {"price", type number},
+				            {"price_unit", type text},
+				            {"has_price", type logical},
+				            {"indigenous_participation", type number},
+				            {"indigenous_communities", type text},
+				            {"municipality", type text},
+				            {"closest_city_town", type text},
+				            {"zone", type text},
+				            {"source_file", type text}
+				        },
+				        "en-CA"
+				    )
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

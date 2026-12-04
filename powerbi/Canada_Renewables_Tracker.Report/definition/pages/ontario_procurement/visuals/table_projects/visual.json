@@ -1,0 +1,164 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "table_projects",
+  "position": {
+    "x": 505,
+    "y": 250,
+    "z": 8000,
+    "width": 755,
+    "height": 420,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_procurement"
+                    }
+                  },
+                  "Property": "procurement"
+                }
+              },
+              "queryRef": "dim_procurement.procurement",
+              "nativeQueryRef": "procurement",
+              "displayName": "Procurement"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ieso_projects"
+                    }
+                  },
+                  "Property": "project_name"
+                }
+              },
+              "queryRef": "fact_ieso_projects.project_name",
+              "nativeQueryRef": "project_name",
+              "displayName": "Project"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_technology"
+                    }
+                  },
+                  "Property": "technology"
+                }
+              },
+              "queryRef": "dim_technology.technology",
+              "nativeQueryRef": "technology",
+              "displayName": "Technology"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ieso_projects"
+                    }
+                  },
+                  "Property": "contract_capacity_mw"
+                }
+              },
+              "queryRef": "fact_ieso_projects.contract_capacity_mw",
+              "nativeQueryRef": "contract_capacity_mw",
+              "displayName": "MW"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ieso_projects"
+                    }
+                  },
+                  "Property": "price"
+                }
+              },
+              "queryRef": "fact_ieso_projects.price",
+              "nativeQueryRef": "price",
+              "displayName": "Price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ieso_projects"
+                    }
+                  },
+                  "Property": "zone"
+                }
+              },
+              "queryRef": "fact_ieso_projects.zone",
+              "nativeQueryRef": "zone",
+              "displayName": "Zone"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ieso_projects"
+                    }
+                  },
+                  "Property": "indigenous_participation"
+                }
+              },
+              "queryRef": "fact_ieso_projects.indigenous_participation",
+              "nativeQueryRef": "indigenous_participation",
+              "displayName": "Indigenous %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Selected projects'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

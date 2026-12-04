@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "source",
+  "position": {
+    "x": 20,
+    "y": 678,
+    "z": 9000,
+    "width": 1240,
+    "height": 36,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Source: IESO results tables (E-LT1 2023, LT1 and LT2 Window 1 2026). Weighted Avg Price is blank when $/MWh and $/MW-business day are mixed: select one procurement.",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
