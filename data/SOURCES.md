@@ -6,19 +6,25 @@ To re-download, run `python scripts/00_download_data.py`.
 
 ## IESO (Independent Electricity System Operator, Ontario)
 
-| File (in `data/raw/ieso/`) | What it is | URL | Accessed | Status |
-|---|---|---|---|---|
-| `LT2e-1-20260409-Public-Result-Table.pdf` | LT2 Energy stream, Window 1, final results table (April 9, 2026) | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/energy/LT2e-1-20260409-Public-Result-Table.pdf | - | **Manual download needed** |
-| `LT2e-1-Public-Result-Table-with-Prices-2026-05-08.pdf` | LT2 Energy stream, Window 1, results table with prices (May 8, 2026) | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/energy/LT2e-1-Public-Result-Table-with-Prices-2026-05-08.pdf | - | **Manual download needed** |
-| `LT2c-1-20260702-Public-Result-Table-With-Individual-Prices.pdf` | LT2 Capacity stream, Window 1, final results with individual prices (July 2, 2026) | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/capacity/LT2c-1-20260702-Public-Result-Table-With-Individual-Prices.pdf | - | **Manual download needed** |
-| `LT2-W1-results-overview.pdf` | LT2 Window 1 results overview (headline figures, used to validate totals) | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/LT2-W1-results-overview.pdf | - | **Manual download needed** |
-| `LT1-RFP-results-table-20250611.pdf` | LT1 RFP final results table (June 11, 2025), for comparison | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/LT1-RFP-results-table-20250611.pdf | - | **Manual download needed** |
+Publisher: IESO. All files accessed **2026-12-04** with `scripts/00_download_data.py`.
 
-IESO LT RFP landing page (context): https://www.ieso.ca/Sector-Participants/Resource-Acquisition-and-Contracts/Long-Term-RFP-and-Expedited-Process
+| File (in `data/raw/ieso/`) | What it is | Pages | URL |
+|---|---|---|---|
+| `LT2e-1-20260409-Public-Result-Table.pdf` | LT2 Energy stream, Window 1, final results (April 9, 2026), no prices | 3 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/energy/LT2e-1-20260409-Public-Result-Table.pdf |
+| `LT2e-1-Public-Result-Table-with-Prices-2026-05-08.pdf` | LT2 Energy stream, Window 1, final results **with fixed prices** (May 8, 2026) | 4 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/energy/LT2e-1-Public-Result-Table-with-Prices-2026-05-08.pdf |
+| `LT2c-1-20260702-Public-Result-Table-With-Individual-Prices.pdf` | LT2 Capacity stream, Window 1, final results with individual prices (July 2, 2026) | 1 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/capacity/LT2c-1-20260702-Public-Result-Table-With-Individual-Prices.pdf |
+| `LT2-W1-results-overview.pdf` | "Results of the IESO's Long-Term 2 Window 1 Energy Stream" (April 2026). **Energy stream only**: used to validate energy-stream totals | 11 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/LT2-W1-results-overview.pdf |
+| `LT1-RFP-results-table-20260417.pdf` | LT1 RFP final results (version dated April 17, 2026), for comparison | 5 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/LT1-RFP-results-table-20260417.pdf |
+| `ELT1-RFP-Selected-Proponents.pdf` | Expedited LT1 (E-LT1) RFP final results, for comparison | 3 | https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/ELT1-RFP-Selected-Proponents.pdf |
 
-> On 2026-12-04, automated download failed: `www.ieso.ca` did not resolve (DNS server
-> failure, also via Google DNS 8.8.8.8). Fill in the "Accessed" date when the files are
-> downloaded manually.
+IESO LT RFP landing page (where the LT1/E-LT1 links were found):
+https://www.ieso.ca/Sector-Participants/Resource-Acquisition-and-Contracts/Long-Term-RFP-and-Expedited-Process
+
+Notes:
+- The older LT1 table URL `.../LT1-RFP-results-table-20250611.pdf` now redirects to an
+  IESO 404 page; the landing page links to the 2026-04-17 version instead.
+- `ieso.ca` could only be reached through a Canadian (Toronto) VPN connection; from the
+  original network its DNS lookups failed.
 
 ## AESO (Alberta Electric System Operator)
 

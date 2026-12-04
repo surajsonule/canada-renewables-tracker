@@ -42,11 +42,18 @@ FILES_TO_DOWNLOAD = [
         "https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/energy/"
         "LT2e-1-Public-Result-Table-with-Prices-2026-05-08.pdf",
     ),
-    # LT1 final results (for comparison with LT2).
+    # LT1 final results (for comparison with LT2). IESO replaced the June 2025
+    # version (LT1-RFP-results-table-20250611.pdf, now a 404) with this one.
     (
-        RAW_DIR / "ieso" / "LT1-RFP-results-table-20250611.pdf",
+        RAW_DIR / "ieso" / "LT1-RFP-results-table-20260417.pdf",
         "https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/"
-        "LT1-RFP-results-table-20250611.pdf",
+        "LT1-RFP-results-table-20260417.pdf",
+    ),
+    # Expedited LT1 (E-LT1) selected proponents, the companion to LT1.
+    (
+        RAW_DIR / "ieso" / "ELT1-RFP-Selected-Proponents.pdf",
+        "https://www.ieso.ca/-/media/Files/IESO/Document-Library/long-term-rfp/"
+        "ELT1-RFP-Selected-Proponents.pdf",
     ),
 ]
 
