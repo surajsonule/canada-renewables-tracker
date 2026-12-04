@@ -237,9 +237,12 @@ python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
 pytest                 # run the 126 data-quality tests
+python run_all.py --test   # both in one step
 ```
 
-The raw data is already in the repository, so no download is needed.
+The raw data is already in the repository, so no download is needed
+(`python run_all.py --download` fetches any missing raw file first). Rebuilding unchanged
+data gives byte-identical outputs, so `git status` shows only real changes.
 `python scripts/00_download_data.py` re-downloads it. Note that `ieso.ca` may be unreachable
 from outside Canada.
 

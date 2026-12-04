@@ -23,7 +23,9 @@ Design choices
   Name Box). tests/test_excel.py looks cells up by these names.
 """
 
-from datetime import date
+import re
+import zipfile
+from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -742,6 +744,29 @@ def build_sources_notes(wb) -> None:
     ws.freeze_panes = "A4"
 
 
+def make_reproducible(path: Path, timestamp: datetime) -> None:
+    """Make rebuilds byte-identical when the data has not changed.
+
+    An .xlsx file is a zip archive of XML files. openpyxl stamps the current
+    time in two places: the "created/modified" properties (docProps/core.xml)
+    and the date of every file inside the zip. So each rebuild differed from the
+    last even with identical data, and git always showed the workbook as changed.
+    Here we rewrite the archive with one fixed timestamp instead.
+    """
+    with zipfile.ZipFile(path) as source:
+        parts = [(info.filename, source.read(info.filename)) for info in source.infolist()]
+    stamp = timestamp.strftime("%Y-%m-%dT%H:%M:%SZ").encode()
+    with zipfile.ZipFile(path, "w") as target:
+        for name, data in parts:
+            if name == "docProps/core.xml":
+                data = re.sub(
+                    rb"(<dcterms:(?:created|modified)[^>]*>)[^<]*", rb"\g<1>" + stamp, data
+                )
+            entry = zipfile.ZipInfo(name, date_time=timestamp.timetuple()[:6])
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            target.writestr(entry, data)
+
+
 def main() -> None:
     lt2_df = pd.read_csv(PROCESSED_DIR / "ieso_lt2_projects.csv")
     earlier_df = pd.read_csv(PROCESSED_DIR / "ieso_lt1_elt1_projects.csv")
@@ -765,6 +790,8 @@ def main() -> None:
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     wb.save(OUTPUT_PATH)
+    # Fixed timestamp = the last hour of AESO data, so the same data -> the same file.
+    make_reproducible(OUTPUT_PATH, datetime.fromisoformat(annual_df["last_hour"].max()))
     print(f"Saved {OUTPUT_PATH.relative_to(PROJECT_ROOT)}")
     print("Sheets:", ", ".join(wb.sheetnames))
     print(f"Named key cells: {len(wb.defined_names)}")

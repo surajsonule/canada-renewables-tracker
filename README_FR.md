@@ -257,9 +257,13 @@ python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
 pytest                 # exécute les 126 tests de qualité des données
+python run_all.py --test   # les deux en une seule étape
 ```
 
-Les données brutes sont déjà dans le dépôt; aucun téléchargement n'est nécessaire.
+Les données brutes sont déjà dans le dépôt; aucun téléchargement n'est nécessaire
+(`python run_all.py --download` télécharge d'abord tout fichier brut manquant). Une
+reconstruction à partir des mêmes données produit des fichiers identiques octet pour octet :
+`git status` n'affiche donc que les vrais changements.
 `python scripts/00_download_data.py` les télécharge de nouveau. Notez que `ieso.ca` peut être
 inaccessible depuis l'extérieur du Canada.
 
