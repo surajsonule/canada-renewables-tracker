@@ -6,6 +6,8 @@ Une chaîne de traitement Python reproductible qui transforme les PDF de résult
 SIERE (IESO) et les prix horaires de l'AESO en jeux de données propres, en classeur Excel,
 en graphiques, en modèle Power BI et en ce document de synthèse.
 
+**Tableau de bord interactif (en anglais) : [surajsonule.github.io/canada-renewables-tracker](https://surajsonule.github.io/canada-renewables-tracker/)** : principaux constats et graphiques à filtrer par approvisionnement, technologie et année. Il s'ouvre dans tout navigateur, sans rien installer.
+
 *English version: [README.md](README.md)*
 
 Données à jour en décembre 2026 : résultats de la SIERE publiés d'avril à juillet 2026;
@@ -176,6 +178,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 06_prepare_powerbi.py schéma en étoile Power BI, thème et valeurs attendues
 07_build_powerbi_report.py  rapport Power BI sous forme de projet (PBIP) : modèle, mesures DAX, 3 pages
 08_build_duckdb.py    base de données DuckDB et requêtes d'analyse SQL
+09_build_dashboard.py tableau de bord Web (docs/index.html), publié avec GitHub Pages
 ```
 
 ### Points délicats
@@ -213,7 +216,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **162 tests `pytest`** couvrent l'extraction, le
+Ces vérifications sont automatisées : **171 tests `pytest`** couvrent l'extraction, le
 nettoyage, le traitement de l'heure, les formules Excel, les graphiques, les tables Power BI
 et le rapport Power BI.
 
@@ -469,6 +472,7 @@ ORDER BY y.year;
 | Graphiques | [outputs/charts/png/](outputs/charts/png/) (statiques), [outputs/charts/html/](outputs/charts/html/) (interactifs) | Visionneuse d'images, navigateur |
 | Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip) : le rapport de 3 pages; [powerbi/tables/](powerbi/tables/) : tables en schéma en étoile; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (mesures DAX); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [captures d'écran](powerbi/screenshots/) | Power BI Desktop |
 | SQL | [sql/](sql/) : 5 requêtes d'analyse; [sql/results/](sql/results/) : leurs résultats; `data/tracker.duckdb` (construite localement) | DuckDB, tout outil SQL |
+| Tableau de bord Web | [docs/index.html](docs/index.html), publié à [l'adresse du tableau de bord](https://surajsonule.github.io/canada-renewables-tracker/) : principaux constats et graphiques filtrables, données intégrées à la page (en anglais) | Tout navigateur |
 
 ---
 
@@ -484,7 +488,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 162 tests de qualité des données
+pytest                 # exécute les 171 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 
@@ -504,13 +508,14 @@ octet : `git status` n'affiche donc que les vrais changements.
 data/raw/            fichiers originaux, jamais modifiés (ieso/, aeso/)
 data/processed/      CSV propres et rapports sur la qualité des données
 data/SOURCES.md      chaque source : adresse, éditeur, date de consultation
-scripts/             scripts numérotés de la chaîne de traitement (00 à 08)
+scripts/             scripts numérotés de la chaîne de traitement (00 à 09)
 notebooks/           carnets Jupyter d'exploration
 tests/               tests pytest de qualité des données
 outputs/excel/       classeur Excel
 outputs/charts/      graphiques PNG et HTML
 powerbi/             rapport Power BI (.pbip), tables, thème, guide et captures d'écran
 sql/                 requêtes d'analyse SQL (DuckDB) et leurs résultats
+docs/                tableau de bord Web (une page, publiée avec GitHub Pages)
 run_all.py           reconstruit tout, dans l'ordre
 ```
 

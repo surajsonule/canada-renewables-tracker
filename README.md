@@ -4,6 +4,8 @@
 A reproducible Python pipeline that turns IESO procurement PDFs and AESO hourly price
 data into clean datasets, an Excel workbook, charts, a Power BI model and this brief.
 
+**Interactive dashboard: [surajsonule.github.io/canada-renewables-tracker](https://surajsonule.github.io/canada-renewables-tracker/)**: key findings and charts you can filter by procurement, technology and year. It opens in any browser, with nothing to install.
+
 *Version française : [README_FR.md](README_FR.md)*
 
 Data as of December 2026: IESO results published April–July 2026; AESO hourly prices
@@ -160,6 +162,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 06_prepare_powerbi.py Power BI star schema, theme and expected values
 07_build_powerbi_report.py  Power BI report as a project (PBIP): model, DAX measures, 3 pages
 08_build_duckdb.py    DuckDB database and the SQL analysis queries
+09_build_dashboard.py web dashboard (docs/index.html), published with GitHub Pages
 ```
 
 ### Things that needed care
@@ -193,7 +196,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **162 `pytest` tests** cover the extraction, cleaning,
+These checks run as automated tests: **171 `pytest` tests** cover the extraction, cleaning,
 time handling, the Excel formulas, the charts, the Power BI tables and the Power BI report.
 
 ### Power BI report
@@ -448,6 +451,7 @@ ORDER BY y.year;
 | Charts | [outputs/charts/png/](outputs/charts/png/) (static), [outputs/charts/html/](outputs/charts/html/) (interactive) | Image viewer, browser |
 | Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip): the 3-page report; [powerbi/tables/](powerbi/tables/): star-schema tables; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [screenshots](powerbi/screenshots/) | Power BI Desktop |
 | SQL | [sql/](sql/): 5 analysis queries; [sql/results/](sql/results/): their results; `data/tracker.duckdb` (built locally) | DuckDB, any SQL tool |
+| Web dashboard | [docs/index.html](docs/index.html), published at [the dashboard link](https://surajsonule.github.io/canada-renewables-tracker/): key findings and filterable charts, data inside the page | Any browser |
 
 ---
 
@@ -463,7 +467,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 162 data-quality tests
+pytest                 # run the 171 data-quality tests
 python run_all.py --test   # both in one step
 ```
 
@@ -482,13 +486,14 @@ changes.
 data/raw/            original files, never edited (ieso/, aeso/)
 data/processed/      clean CSVs and data-quality reports
 data/SOURCES.md      every source: URL, publisher, date accessed
-scripts/             numbered pipeline scripts (00 to 08)
+scripts/             numbered pipeline scripts (00 to 09)
 notebooks/           exploration notebooks
 tests/               pytest data-quality tests
 outputs/excel/       Excel workbook
 outputs/charts/      PNG and HTML charts
 powerbi/             Power BI report (.pbip), tables, theme, guide and screenshots
 sql/                 SQL analysis queries (DuckDB) and their results
+docs/                web dashboard (one page, published with GitHub Pages)
 run_all.py           rebuilds everything in order
 ```
 

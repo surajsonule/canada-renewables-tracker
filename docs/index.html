@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canadian Renewables Market Tracker</title>
+<meta name="description" content="Ontario IESO procurement results and Alberta AESO pool prices: key findings and interactive charts.">
+<script src="https://cdn.plot.ly/plotly-4.1.1.min.js" integrity="sha256-O24V1F27f8pb0glCkelh3cVHLNiHAJ5gCaVtq2aNch8=" crossorigin="anonymous"></script>
+<style>
+  :root { --ink: #191919; --ink-2: #666666; --line: #e7e7e7; --panel: #f7f8fa; --accent: #1b64be; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+         background: #ffffff; line-height: 1.5; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 24px 0 2px; }
+  a { color: var(--accent); }
+  .lead { color: var(--ink-2); margin: 0 0 8px; font-size: 1.05rem; }
+  .as-of { display: inline-block; background: var(--panel); border: 1px solid var(--line);
+           border-radius: 6px; padding: 4px 10px; font-size: 0.92rem; margin: 4px 0 8px; }
+  .links { font-size: 0.95rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+           margin: 16px 0; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .tile .value { font-size: 1.6rem; font-weight: 650; }
+  .tile .label { color: var(--ink-2); font-size: 0.92rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; background: var(--panel);
+             border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 12px 0 4px;
+             position: sticky; top: 0; z-index: 10; }
+  .filters fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px;
+                      align-items: center; }
+  .filters legend, .filters label.title { font-weight: 600; margin-right: 4px; float: left; }
+  .filters select { font: inherit; padding: 3px 6px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 2px; }
+  .sub { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 4px; }
+  .note { color: var(--ink-2); font-size: 0.85rem; margin: 2px 0 0; }
+  .chart { width: 100%; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-2);
+           font-size: 0.85rem; }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Canadian Renewables Market Tracker</h1>
+  <p class="lead">Ontario electricity procurement results (IESO) and Alberta wholesale electricity prices (AESO), from public data.</p>
+  <p class="as-of">Data as of November 30, 2026 for Alberta prices and July 2, 2026 for the latest IESO results.</p>
+  <p class="links"><a href="https://github.com/surajsonule/canada-renewables-tracker">Method, data and source code on GitHub</a> · <a href="https://github.com/surajsonule/canada-renewables-tracker/blob/main/README_FR.md" lang="fr">Version française (README)</a></p>
+</header>
+
+<section aria-labelledby="findings">
+  <h2 id="findings">Key findings</h2>
+  <div class="tiles"><div class="tile"><div class="value">1,955 MW</div><div class="label">selected in Ontario&#x27;s LT2 Window 1 (2026)</div></div><div class="tile"><div class="value">$88.84/MWh</div><div class="label">average LT2 energy contract price</div></div><div class="tile"><div class="value">−36%</div><div class="label">battery storage capacity price, LT2c-1 (2026) vs E-LT1 (2023)</div></div><div class="tile"><div class="value">$133.63 → $33.84</div><div class="label">Alberta average pool price ($/MWh), 2023 to 2026 (Jan–Nov)</div></div></div>
+  <ul><li>Solar is 47% of the capacity selected in LT2 Window 1 (12 projects), and each solar project has at least 50% Indigenous participation.</li><li>Battery storage capacity got cheaper in each procurement: $881.09 (E-LT1) to $563.48/MW-business day (LT2c-1).</li><li>Alberta hours at a $0 price rose from 47 in 2023 to 927 in 2026 (Jan–Nov), while hours above $500 fell from 606 to 85.</li><li>Prices fell while average demand rose, from 9,851 MW in 2023 to 10,490 MW in 2026 (Jan–Nov).</li><li>Evening hours (beginning 17:00 to 20:00) were worth 2.0 times the average hour in 2026 (Jan–Nov), up from 1.7 in 2023.</li></ul>
+</section>
+
+<section aria-labelledby="ontario">
+  <h2 id="ontario">Ontario: IESO procurement results</h2>
+  <p class="sub">Projects selected in four long-term procurements. Energy contracts are priced in $/MWh and capacity contracts in $/MW-business day; the two units are never mixed.</p>
+  <div class="filters" role="group" aria-label="Ontario filters">
+    <label class="title" for="procurement">Procurement</label>
+    <select id="procurement"><option value="All">All procurements</option><option value="E-LT1">E-LT1 (2023, capacity)</option><option value="LT1">LT1 (capacity)</option><option value="LT2e-1" selected>LT2e-1 (2026, energy)</option><option value="LT2c-1">LT2c-1 (2026, capacity)</option></select>
+    <fieldset><legend>Technology</legend><label><input type="checkbox" name="technology" value="Solar" checked><span class="swatch" style="background:#257de0"></span>Solar</label><label><input type="checkbox" name="technology" value="Wind" checked><span class="swatch" style="background:#f47230"></span>Wind</label><label><input type="checkbox" name="technology" value="Battery Storage" checked><span class="swatch" style="background:#00b894"></span>Battery Storage</label><label><input type="checkbox" name="technology" value="Gas" checked><span class="swatch" style="background:#f2a600"></span>Gas</label><label><input type="checkbox" name="technology" value="Other" checked><span class="swatch" style="background:#8c8c8c"></span>Other</label></fieldset>
+  </div>
+  <h3>Contract capacity by technology</h3>
+  <div id="chart-capacity" class="chart"></div>
+  <h3>Contract price by project</h3>
+  <p class="sub" id="sub-prices"></p>
+  <div id="chart-prices" class="chart"></div>
+  <p class="note" id="note-prices"></p>
+  <h3>Battery storage capacity price in each procurement</h3>
+  <p class="sub">Weighted by contract capacity (MW), as IESO does. Not affected by the filters.</p>
+  <div id="chart-storage" class="chart"></div>
+  <p class="note">Source: IESO LT2, LT1 and E-LT1 RFP results (ieso.ca). Each procurement has its own contract terms, so compare with care.</p>
+</section>
+
+<section aria-labelledby="alberta">
+  <h2 id="alberta">Alberta: AESO pool price</h2>
+  <p class="sub">Hourly wholesale prices, Alberta local time. The price floor is $0/MWh and the cap $1,000/MWh.</p>
+  <div class="filters" role="group" aria-label="Alberta filters">
+    <fieldset><legend>Years</legend><label><input type="checkbox" name="year" value="2023" checked><span class="swatch" style="background:#84b9f3"></span>2023</label><label><input type="checkbox" name="year" value="2024" checked><span class="swatch" style="background:#338ced"></span>2024</label><label><input type="checkbox" name="year" value="2025" checked><span class="swatch" style="background:#1b64be"></span>2025</label><label><input type="checkbox" name="year" value="2026" checked><span class="swatch" style="background:#0e3d7e"></span>2026 (Jan–Nov)</label></fieldset>
+  </div>
+  <h3>Monthly average pool price</h3>
+  <div id="chart-monthly" class="chart"></div>
+  <h3>Hours at $0 and above $500 per year</h3>
+  <div id="chart-extremes" class="chart"></div>
+  <h3>Average price by hour of day</h3>
+  <p class="sub">Hour beginning, Alberta time. Prices peak in the evening.</p>
+  <div id="chart-hours" class="chart"></div>
+  <p class="note">Source: AESO ETS Historical Pool Price report (aeso.ca).</p>
+</section>
+
+<footer>
+  <p>Built from public data by a reproducible Python pipeline; every number here is calculated from the data and checked by automated tests. Full method, sources and limits: <a href="https://github.com/surajsonule/canada-renewables-tracker">GitHub repository</a>.</p>
+  <p>Copyright © 2004-2026 Independent Electricity System Operator, all rights reserved. This information is subject to the Terms of Use set out in the IESO's website (www.ieso.ca)</p>
+  <p>Copyright © 2016 – 2026 Alberta Electric System Operator. All rights reserved. Data used for non-commercial, educational purposes.</p>
+  <p>Code: MIT licence. Data terms: <a href="https://github.com/surajsonule/canada-renewables-tracker/blob/main/DATA_NOTICE.md">DATA_NOTICE.md</a>.</p>
+</footer>
+</main>
+
+<script id="dashboard-data" type="application/json">{"procurements":["E-LT1","LT1","LT2e-1","LT2c-1"],"procurement_names":{"E-LT1":"E-LT1 (2023, capacity)","LT1":"LT1 (capacity)","LT2e-1":"LT2e-1 (2026, energy)","LT2c-1":"LT2c-1 (2026, capacity)"},"technologies":["Solar","Wind","Battery Storage","Gas","Other"],"years":[2023,2024,2025,2026],"year_labels":{"2023":"2023","2024":"2024","2025":"2025","2026":"2026 (Jan–Nov)"},"colours":{"technology":{"Solar":"#257de0","Wind":"#f47230","Battery Storage":"#00b894","Gas":"#f2a600","Other":"#8c8c8c"},"year":{"2023":"#84b9f3","2024":"#338ced","2025":"#1b64be","2026":"#0e3d7e"},"series":{"at_0":"#257de0","above_500":"#f47230"}},"projects":[{"procurement":"E-LT1","project":"903","technology":"Battery Storage","mw":4.74,"price":1477.0,"unit":"$/MW-business day","weight":4.74,"zone":"Essa"},{"procurement":"E-LT1","project":"Almonte BESS","technology":"Battery Storage","mw":4.749,"price":969.0,"unit":"$/MW-business day","weight":4.75,"zone":"East"},{"procurement":"E-LT1","project":"Arlen Energy Storage 1","technology":"Battery Storage","mw":19.0,"price":1224.0,"unit":"$/MW-business day","weight":19.0,"zone":"Southwest"},{"procurement":"E-LT1","project":"East Windsor Expansion","technology":"Gas","mw":100.0,"price":894.75,"unit":"$/MW-business day","weight":100.0,"zone":"West"},{"procurement":"E-LT1","project":"Goreway BESS","technology":"Battery Storage","mw":47.5,"price":1007.0,"unit":"$/MW-business day","weight":47.5,"zone":"Toronto"},{"procurement":"E-LT1","project":"Hagersville Battery Energy Storage Park","technology":"Battery Storage","mw":285.0,"price":786.25,"unit":"$/MW-business day","weight":285.0,"zone":"Southwest"},{"procurement":"E-LT1","project":"Hydrogen Ready Power Plant","technology":"Gas","mw":195.0,"price":1195.0,"unit":"$/MW-business day","weight":195.0,"zone":"West"},{"procurement":"E-LT1","project":"Napanee Energy Storage","technology":"Battery Storage","mw":250.0,"price":896.92,"unit":"$/MW-business day","weight":250.0,"zone":"East"},{"procurement":"E-LT1","project":"OZ-1","technology":"Battery Storage","mw":4.74,"price":1477.0,"unit":"$/MW-business day","weight":4.74,"zone":"Bruce"},{"procurement":"E-LT1","project":"SFF 06","technology":"Battery Storage","mw":4.74,"price":1477.0,"unit":"$/MW-business day","weight":4.74,"zone":"East"},{"procurement":"E-LT1","project":"Tilbury Battery Storage","technology":"Battery Storage","mw":76.0,"price":774.5,"unit":"$/MW-business day","weight":76.0,"zone":"West"},{"procurement":"E-LT1","project":"Vaughan 1E Energy Storage 1","technology":"Battery Storage","mw":19.0,"price":1186.0,"unit":"$/MW-business day","weight":19.0,"zone":"Toronto"},{"procurement":"E-LT1","project":"Vaughan 3 Energy Storage 1","technology":"Battery Storage","mw":38.0,"price":1028.0,"unit":"$/MW-business day","weight":38.0,"zone":"Toronto"},{"procurement":"E-LT1","project":"Walker BESS 4","technology":"Battery Storage","mw":4.749,"price":997.0,"unit":"$/MW-business day","weight":4.75,"zone":"West"},{"procurement":"E-LT1","project":"Walker BESS 5","technology":"Battery Storage","mw":4.749,"price":998.0,"unit":"$/MW-business day","weight":4.75,"zone":"West"},{"procurement":"E-LT1","project":"Walker BESS 6","technology":"Battery Storage","mw":4.749,"price":998.99,"unit":"$/MW-business day","weight":4.75,"zone":"West"},{"procurement":"E-LT1","project":"York BESS","technology":"Battery Storage","mw":114.0,"price":852.5,"unit":"$/MW-business day","weight":114.0,"zone":"Essa"},{"procurement":"LT1","project":"Almonte BESS 2","technology":"Battery Storage","mw":9.49,"price":999.0,"unit":"$/MW-business day","weight":9.49,"zone":"East"},{"procurement":"LT1","project":"Bolton Manor Rural Power Resiliency Project","technology":"Other","mw":0.95,"price":2380.0,"unit":"$/MW-business day","weight":0.95,"zone":"Southwest"},{"procurement":"LT1","project":"Edgeware Battery Storage Project","technology":"Battery Storage","mw":71.25,"price":888.0,"unit":"$/MW-business day","weight":71.25,"zone":"West"},{"procurement":"LT1","project":"Elora BESS","technology":"Battery Storage","mw":200.0,"price":595.0,"unit":"$/MW-business day","weight":200.0,"zone":"Southwest"},{"procurement":"LT1","project":"Hedley BESS","technology":"Battery Storage","mw":200.0,"price":617.0,"unit":"$/MW-business day","weight":200.0,"zone":"Southwest"},{"procurement":"LT1","project":"Napanee Generating Station Expansion","technology":"Gas","mw":405.0,"price":1674.01,"unit":"$/MW-business day","weight":405.0,"zone":"East"},{"procurement":"LT1","project":"North Glengarry BESS","technology":"Battery Storage","mw":15.48,"price":949.0,"unit":"$/MW-business day","weight":15.48,"zone":"Ottawa"},{"procurement":"LT1","project":"Oxford Battery Energy Storage Project","technology":"Battery Storage","mw":118.0,"price":710.0,"unit":"$/MW-business day","weight":118.0,"zone":"Southwest"},{"procurement":"LT1","project":"Skyview 2 Battery Energy Storage Project","technology":"Battery Storage","mw":390.0,"price":682.0,"unit":"$/MW-business day","weight":390.0,"zone":"East"},{"procurement":"LT1","project":"South March BESS","technology":"Battery Storage","mw":250.0,"price":669.6,"unit":"$/MW-business day","weight":250.0,"zone":"East"},{"procurement":"LT1","project":"Tara BESS","technology":"Battery Storage","mw":380.0,"price":651.5,"unit":"$/MW-business day","weight":380.0,"zone":"Bruce"},{"procurement":"LT1","project":"Trail Road BESS","technology":"Battery Storage","mw":150.0,"price":699.94,"unit":"$/MW-business day","weight":150.0,"zone":"Ottawa"},{"procurement":"LT1","project":"Walker Dairy Rural Power Resiliency","technology":"Gas","mw":4.74,"price":2150.0,"unit":"$/MW-business day","weight":4.74,"zone":"Southwest"},{"procurement":"LT2e-1","project":"CarbonFree Fort Frances","technology":"Solar","mw":167.2,"price":83.95,"unit":"$/MWh","weight":322374.31,"zone":"Northwest"},{"procurement":"LT2e-1","project":"CarbonFree Kynoch","technology":"Solar","mw":154.0,"price":86.95,"unit":"$/MWh","weight":286401.19,"zone":"Northeast"},{"procurement":"LT2e-1","project":"CarbonFree Rainy River","technology":"Solar","mw":60.0,"price":99.9,"unit":"$/MWh","weight":122569.92,"zone":"Northwest"},{"procurement":"LT2e-1","project":"Cedar Agrivoltaics","technology":"Solar","mw":17.6,"price":89.5,"unit":"$/MWh","weight":38482.33,"zone":"Southwest"},{"procurement":"LT2e-1","project":"Chatsworth Solar Project","technology":"Solar","mw":15.75,"price":98.75,"unit":"$/MWh","weight":28504.6,"zone":"Southwest"},{"procurement":"LT2e-1","project":"Dunns Valley Solar","technology":"Solar","mw":200.0,"price":71.74,"unit":"$/MWh","weight":382286.4,"zone":"Northeast"},{"procurement":"LT2e-1","project":"Elmbrook Agrivoltaics","technology":"Solar","mw":19.2,"price":89.72,"unit":"$/MWh","weight":42687.13,"zone":"East"},{"procurement":"LT2e-1","project":"Fort Frances Solar","technology":"Solar","mw":57.2,"price":94.88,"unit":"$/MWh","weight":109384.02,"zone":"Northwest"},{"procurement":"LT2e-1","project":"Gichigami Wind Project","technology":"Wind","mw":200.0,"price":null,"unit":"$/MWh","weight":647889.6,"zone":"Northwest"},{"procurement":"LT2e-1","project":"Golden Leaf Agrivoltaics","technology":"Solar","mw":9.0,"price":94.5,"unit":"$/MWh","weight":21909.64,"zone":"East"},{"procurement":"LT2e-1","project":"Massey Solar","technology":"Solar","mw":141.25,"price":93.75,"unit":"$/MWh","weight":263060.61,"zone":"Northeast"},{"procurement":"LT2e-1","project":"Northern Breeze Wind Project","technology":"Wind","mw":200.0,"price":94.95,"unit":"$/MWh","weight":613550.4,"zone":"Northwest"},{"procurement":"LT2e-1","project":"Paradis Bay Solar","technology":"Solar","mw":50.0,"price":96.51,"unit":"$/MWh","weight":95352.6,"zone":"Northeast"},{"procurement":"LT2e-1","project":"Timmins Mountjoy Solar Project","technology":"Solar","mw":23.9,"price":97.5,"unit":"$/MWh","weight":45704.16,"zone":"Northeast"},{"procurement":"LT2c-1","project":"Eagle Lake Power Reserve","technology":"Battery Storage","mw":190.0,"price":580.5,"unit":"$/MW-business day","weight":190.0,"zone":"Northwest"},{"procurement":"LT2c-1","project":"Napanee Battery Energy Storage System Phase 2","technology":"Battery Storage","mw":300.0,"price":527.2,"unit":"$/MW-business day","weight":300.0,"zone":"East"},{"procurement":"LT2c-1","project":"Simcoe Battery Project","technology":"Battery Storage","mw":150.0,"price":614.47,"unit":"$/MW-business day","weight":150.0,"zone":"Southwest"}],"storage":[{"procurement":"E-LT1","price":881.09,"mw":881.7,"projects":15},{"procurement":"LT1","price":672.32,"mw":1784.2,"projects":10},{"procurement":"LT2c-1","price":563.48,"mw":640.0,"projects":3}],"monthly":[{"month":"2023-01-01","year":2023,"price":126.13},{"month":"2023-02-01","year":2023,"price":123.5},{"month":"2023-03-01","year":2023,"price":174.63},{"month":"2023-04-01","year":2023,"price":142.34},{"month":"2023-05-01","year":2023,"price":152.85},{"month":"2023-06-01","year":2023,"price":184.41},{"month":"2023-07-01","year":2023,"price":155.0},{"month":"2023-08-01","year":2023,"price":186.8},{"month":"2023-09-01","year":2023,"price":111.74},{"month":"2023-10-01","year":2023,"price":99.34},{"month":"2023-11-01","year":2023,"price":93.82},{"month":"2023-12-01","year":2023,"price":52.05},{"month":"2024-01-01","year":2024,"price":152.78},{"month":"2024-02-01","year":2024,"price":80.75},{"month":"2024-03-01","year":2024,"price":63.13},{"month":"2024-04-01","year":2024,"price":68.61},{"month":"2024-05-01","year":2024,"price":35.37},{"month":"2024-06-01","year":2024,"price":31.85},{"month":"2024-07-01","year":2024,"price":88.62},{"month":"2024-08-01","year":2024,"price":34.26},{"month":"2024-09-01","year":2024,"price":42.8},{"month":"2024-10-01","year":2024,"price":57.62},{"month":"2024-11-01","year":2024,"price":71.2},{"month":"2024-12-01","year":2024,"price":26.35},{"month":"2025-01-01","year":2025,"price":30.36},{"month":"2025-02-01","year":2025,"price":55.77},{"month":"2025-03-01","year":2025,"price":34.76},{"month":"2025-04-01","year":2025,"price":33.69},{"month":"2025-05-01","year":2025,"price":40.99},{"month":"2025-06-01","year":2025,"price":46.75},{"month":"2025-07-01","year":2025,"price":31.19},{"month":"2025-08-01","year":2025,"price":50.35},{"month":"2025-09-01","year":2025,"price":73.05},{"month":"2025-10-01","year":2025,"price":32.88},{"month":"2025-11-01","year":2025,"price":57.64},{"month":"2025-12-01","year":2025,"price":39.0},{"month":"2026-01-01","year":2026,"price":39.44},{"month":"2026-02-01","year":2026,"price":22.39},{"month":"2026-03-01","year":2026,"price":33.68},{"month":"2026-04-01","year":2026,"price":27.61},{"month":"2026-05-01","year":2026,"price":42.98},{"month":"2026-06-01","year":2026,"price":17.36},{"month":"2026-07-01","year":2026,"price":31.26},{"month":"2026-08-01","year":2026,"price":45.71},{"month":"2026-09-01","year":2026,"price":29.4},{"month":"2026-10-01","year":2026,"price":51.33},{"month":"2026-11-01","year":2026,"price":28.93}],"extremes":[{"year":2023,"at_0":47,"above_500":606},{"year":2024,"at_0":376,"above_500":195},{"year":2025,"at_0":713,"above_500":138},{"year":2026,"at_0":927,"above_500":85}],"hour_of_day":[{"year":2023,"hour":0,"price":94.87},{"year":2023,"hour":1,"price":75.92},{"year":2023,"hour":2,"price":69.72},{"year":2023,"hour":3,"price":66.28},{"year":2023,"hour":4,"price":70.71},{"year":2023,"hour":5,"price":91.27},{"year":2023,"hour":6,"price":137.52},{"year":2023,"hour":7,"price":123.34},{"year":2023,"hour":8,"price":116.78},{"year":2023,"hour":9,"price":98.84},{"year":2023,"hour":10,"price":97.32},{"year":2023,"hour":11,"price":107.99},{"year":2023,"hour":12,"price":114.48},{"year":2023,"hour":13,"price":140.81},{"year":2023,"hour":14,"price":140.97},{"year":2023,"hour":15,"price":153.94},{"year":2023,"hour":16,"price":191.53},{"year":2023,"hour":17,"price":235.5},{"year":2023,"hour":18,"price":216.02},{"year":2023,"hour":19,"price":235.23},{"year":2023,"hour":20,"price":228.81},{"year":2023,"hour":21,"price":176.94},{"year":2023,"hour":22,"price":119.85},{"year":2023,"hour":23,"price":102.45},{"year":2024,"hour":0,"price":36.88},{"year":2024,"hour":1,"price":36.29},{"year":2024,"hour":2,"price":34.17},{"year":2024,"hour":3,"price":32.77},{"year":2024,"hour":4,"price":36.34},{"year":2024,"hour":5,"price":41.25},{"year":2024,"hour":6,"price":54.94},{"year":2024,"hour":7,"price":64.75},{"year":2024,"hour":8,"price":70.51},{"year":2024,"hour":9,"price":58.51},{"year":2024,"hour":10,"price":52.46},{"year":2024,"hour":11,"price":51.04},{"year":2024,"hour":12,"price":49.7},{"year":2024,"hour":13,"price":52.36},{"year":2024,"hour":14,"price":54.7},{"year":2024,"hour":15,"price":64.32},{"year":2024,"hour":16,"price":87.69},{"year":2024,"hour":17,"price":113.13},{"year":2024,"hour":18,"price":115.09},{"year":2024,"hour":19,"price":114.21},{"year":2024,"hour":20,"price":107.06},{"year":2024,"hour":21,"price":81.34},{"year":2024,"hour":22,"price":54.5},{"year":2024,"hour":23,"price":42.77},{"year":2025,"hour":0,"price":28.03},{"year":2025,"hour":1,"price":24.05},{"year":2025,"hour":2,"price":22.38},{"year":2025,"hour":3,"price":21.71},{"year":2025,"hour":4,"price":23.02},{"year":2025,"hour":5,"price":26.46},{"year":2025,"hour":6,"price":34.88},{"year":2025,"hour":7,"price":42.24},{"year":2025,"hour":8,"price":37.41},{"year":2025,"hour":9,"price":30.28},{"year":2025,"hour":10,"price":28.13},{"year":2025,"hour":11,"price":28.85},{"year":2025,"hour":12,"price":30.78},{"year":2025,"hour":13,"price":33.56},{"year":2025,"hour":14,"price":30.74},{"year":2025,"hour":15,"price":33.23},{"year":2025,"hour":16,"price":55.66},{"year":2025,"hour":17,"price":76.96},{"year":2025,"hour":18,"price":87.48},{"year":2025,"hour":19,"price":105.23},{"year":2025,"hour":20,"price":99.59},{"year":2025,"hour":21,"price":72.33},{"year":2025,"hour":22,"price":41.85},{"year":2025,"hour":23,"price":33.37},{"year":2026,"hour":0,"price":19.74},{"year":2026,"hour":1,"price":17.81},{"year":2026,"hour":2,"price":16.63},{"year":2026,"hour":3,"price":16.33},{"year":2026,"hour":4,"price":17.09},{"year":2026,"hour":5,"price":19.37},{"year":2026,"hour":6,"price":27.35},{"year":2026,"hour":7,"price":34.69},{"year":2026,"hour":8,"price":32.92},{"year":2026,"hour":9,"price":28.86},{"year":2026,"hour":10,"price":25.1},{"year":2026,"hour":11,"price":24.16},{"year":2026,"hour":12,"price":22.72},{"year":2026,"hour":13,"price":22.6},{"year":2026,"hour":14,"price":22.32},{"year":2026,"hour":15,"price":28.59},{"year":2026,"hour":16,"price":37.12},{"year":2026,"hour":17,"price":51.53},{"year":2026,"hour":18,"price":63.8},{"year":2026,"hour":19,"price":81.57},{"year":2026,"hour":20,"price":77.95},{"year":2026,"hour":21,"price":57.19},{"year":2026,"hour":22,"price":39.88},{"year":2026,"hour":23,"price":26.79}]}</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("dashboard-data").textContent);
+const C = D.colours;
+const FONT = { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: "#191919", size: 13 };
+const CONFIG = { displaylogo: false, responsive: true,
+                 modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] };
+
+function num(value, decimals) {
+  return value.toLocaleString("en-CA", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+function axis(title, extra) {
+  return Object.assign({ title: { text: title, font: { color: "#666666" } }, gridcolor: "#e7e7e7",
+                         linecolor: "#c2c2c2", zeroline: false, tickfont: { color: "#666666" } }, extra || {});
+}
+function layout(extra) {
+  return Object.assign({ font: FONT, paper_bgcolor: "#ffffff", plot_bgcolor: "#ffffff",
+                         margin: { t: 10, r: 30, b: 50, l: 70 }, hoverlabel: { font: { family: FONT.family } },
+                         legend: { orientation: "h", y: -0.18 } }, extra);
+}
+function message(div, text) {
+  Plotly.react(div, [], layout({ height: 200, xaxis: { visible: false }, yaxis: { visible: false },
+    annotations: [{ text: text, showarrow: false, font: { size: 14, color: "#666666" } }] }), CONFIG);
+}
+
+// ---- Ontario --------------------------------------------------------------
+const procurementSelect = document.getElementById("procurement");
+const techBoxes = Array.from(document.querySelectorAll("input[name=technology]"));
+
+function ontarioRows() {
+  const procurement = procurementSelect.value;
+  const techs = techBoxes.filter(b => b.checked).map(b => b.value);
+  return D.projects.filter(r => (procurement === "All" || r.procurement === procurement)
+                                && techs.includes(r.technology));
+}
+
+function drawCapacity() {
+  const rows = ontarioRows();
+  if (!rows.length) { message("chart-capacity", "No projects match these filters."); return; }
+  const techs = D.technologies.filter(t => rows.some(r => r.technology === t));
+  const traces = techs.map(t => {
+    const group = rows.filter(r => r.technology === t);
+    const mw = group.reduce((sum, r) => sum + r.mw, 0);
+    return { type: "bar", orientation: "h", name: t, y: [t], x: [mw], marker: { color: C.technology[t] },
+             text: [num(mw, 1) + " MW"], textposition: "outside", cliponaxis: false,
+             customdata: [group.length],
+             hovertemplate: t + ": %{x:,.1f} MW, %{customdata} projects<extra></extra>" };
+  });
+  Plotly.react("chart-capacity", traces, layout({
+    height: 90 + 46 * techs.length, showlegend: false, bargap: 0.35,
+    margin: { t: 10, r: 90, b: 50, l: 130 },
+    xaxis: axis("Contract capacity (MW)", { tickformat: ",.0f" }),
+    yaxis: axis("", { autorange: "reversed", gridcolor: "rgba(0,0,0,0)", title: null }) }), CONFIG);
+}
+
+function drawPrices() {
+  const procurement = procurementSelect.value;
+  const sub = document.getElementById("sub-prices");
+  const note = document.getElementById("note-prices");
+  note.textContent = "";
+  if (procurement === "All") {
+    sub.textContent = "";
+    message("chart-prices", "Choose one procurement: rounds use different price units, which cannot be compared.");
+    return;
+  }
+  const rows = ontarioRows();
+  const priced = rows.filter(r => r.price !== null).sort((a, b) => a.price - b.price);
+  const unit = D.projects.find(r => r.procurement === procurement).unit;
+  const weightName = unit === "$/MWh" ? "expected annual production (MWh)" : "contract capacity (MW)";
+  sub.textContent = "Price in " + unit + ". The dashed line is the average weighted by " + weightName + ".";
+  const unpriced = rows.filter(r => r.price === null).map(r => r.project);
+  if (unpriced.length) { note.textContent = "Not shown, no published price: " + unpriced.join(", ") + "."; }
+  if (!priced.length) { message("chart-prices", "No priced projects match these filters."); return; }
+  const average = priced.reduce((s, r) => s + r.price * r.weight, 0) / priced.reduce((s, r) => s + r.weight, 0);
+  const techs = D.technologies.filter(t => priced.some(r => r.technology === t));
+  const traces = techs.map(t => {
+    const group = priced.filter(r => r.technology === t);
+    return { type: "bar", orientation: "h", name: t, marker: { color: C.technology[t] },
+             y: group.map(r => r.project), x: group.map(r => r.price),
+             customdata: group.map(r => [num(r.mw, 1), r.zone]),
+             hovertemplate: "%{y}<br>$%{x:,.2f} " + unit.slice(1) +
+                            "<br>%{customdata[0]} MW, %{customdata[1]} zone<extra>" + t + "</extra>" };
+  });
+  Plotly.react("chart-prices", traces, layout({
+    height: 110 + 26 * priced.length, barmode: "overlay", bargap: 0.3,
+    margin: { t: 30, r: 30, b: 50, l: 230 },
+    xaxis: axis("Contract price (" + unit + ")", { tickprefix: "$", tickformat: ",.0f" }),
+    yaxis: axis("", { categoryorder: "array", categoryarray: priced.map(r => r.project),
+                      gridcolor: "rgba(0,0,0,0)", title: null, automargin: true }),
+    shapes: [{ type: "line", x0: average, x1: average, yref: "paper", y0: 0, y1: 1,
+               line: { color: "#191919", width: 1.5, dash: "dash" } }],
+    annotations: [{ x: average, y: 1, yref: "paper", yanchor: "bottom", showarrow: false,
+                    text: "Weighted average $" + num(average, 2), font: { size: 12 } }] }), CONFIG);
+}
+
+function drawStorage() {
+  const rows = D.storage;
+  Plotly.react("chart-storage", [{
+    type: "bar", x: rows.map(r => D.procurement_names[r.procurement]), y: rows.map(r => r.price),
+    marker: { color: C.technology["Battery Storage"] },
+    text: rows.map(r => "$" + num(r.price, 2)), textposition: "outside", cliponaxis: false,
+    customdata: rows.map(r => [num(r.mw, 1), r.projects]),
+    hovertemplate: "%{x}<br>$%{y:,.2f}/MW-business day<br>%{customdata[0]} MW, %{customdata[1]} projects<extra></extra>"
+  }], layout({ height: 340, showlegend: false, bargap: 0.45,
+               xaxis: axis("", { title: null }),
+               yaxis: axis("$/MW-business day", { tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }) }),
+  CONFIG);
+}
+
+function drawOntario() { drawCapacity(); drawPrices(); }
+procurementSelect.addEventListener("change", drawOntario);
+techBoxes.forEach(b => b.addEventListener("change", drawOntario));
+
+// ---- Alberta --------------------------------------------------------------
+const yearBoxes = Array.from(document.querySelectorAll("input[name=year]"));
+function selectedYears() { return yearBoxes.filter(b => b.checked).map(b => Number(b.value)); }
+
+function drawMonthly(years) {
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const traces = years.map(y => {
+    const rows = D.monthly.filter(r => r.year === y);
+    return { type: "scatter", mode: "lines+markers", name: D.year_labels[y],
+             x: rows.map(r => MONTHS[Number(r.month.slice(5, 7)) - 1]), y: rows.map(r => r.price),
+             line: { color: C.year[y], width: 2 }, marker: { size: 8 },
+             hovertemplate: "%{x} " + y + ": $%{y:,.2f}/MWh<extra></extra>" };
+  });
+  Plotly.react("chart-monthly", traces, layout({ height: 360, hovermode: "x unified",
+    xaxis: axis("", { title: null, type: "category", categoryorder: "array", categoryarray: MONTHS }),
+    yaxis: axis("Average pool price ($/MWh)", { tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }) }),
+  CONFIG);
+}
+
+function drawExtremes(years) {
+  const rows = D.extremes.filter(r => years.includes(r.year));
+  const labels = rows.map(r => D.year_labels[r.year]);
+  const series = [["at_0", "Hours at $0"], ["above_500", "Hours above $500"]];
+  Plotly.react("chart-extremes", series.map(([key, name]) => ({
+    type: "bar", name: name, x: labels, y: rows.map(r => r[key]), marker: { color: C.series[key] },
+    text: rows.map(r => num(r[key], 0)), textposition: "outside", cliponaxis: false,
+    hovertemplate: "%{x}: %{y:,} hours<extra>" + name + "</extra>" })),
+  layout({ height: 340, barmode: "group", bargap: 0.3,
+           xaxis: axis("", { title: null, type: "category" }),
+           yaxis: axis("Hours per year", { tickformat: ",.0f", rangemode: "tozero" }) }), CONFIG);
+}
+
+function drawHours(years) {
+  const traces = years.map(y => {
+    const rows = D.hour_of_day.filter(r => r.year === y);
+    return { type: "scatter", mode: "lines", name: D.year_labels[y],
+             x: rows.map(r => r.hour), y: rows.map(r => r.price), line: { color: C.year[y], width: 2 },
+             hovertemplate: "%{x}:00: $%{y:,.2f}/MWh<extra>" + D.year_labels[y] + "</extra>" };
+  });
+  Plotly.react("chart-hours", traces, layout({ height: 360, hovermode: "x unified",
+    xaxis: axis("Hour beginning (Alberta time)", { dtick: 2, range: [-0.5, 23.5] }),
+    yaxis: axis("Average pool price ($/MWh)", { tickprefix: "$", tickformat: ",.0f", rangemode: "tozero" }) }),
+  CONFIG);
+}
+
+function drawAlberta() {
+  const years = selectedYears();
+  if (!years.length) {
+    ["chart-monthly", "chart-extremes", "chart-hours"].forEach(d => message(d, "Select at least one year."));
+    return;
+  }
+  drawMonthly(years); drawExtremes(years); drawHours(years);
+}
+yearBoxes.forEach(b => b.addEventListener("change", drawAlberta));
+
+drawOntario(); drawStorage(); drawAlberta();
+</script>
+</body>
+</html>

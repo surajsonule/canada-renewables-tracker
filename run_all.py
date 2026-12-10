@@ -1,7 +1,7 @@
 """Rebuild everything from the raw data, in order.
 
 Run (from the project root, with the .venv active):
-    python run_all.py              # scripts 01-08: processed data, Excel, charts, Power BI, SQL
+    python run_all.py              # scripts 01-09: processed data, Excel, charts, Power BI, SQL
     python run_all.py --download   # first download missing raw files (script 00)
     python run_all.py --test       # also run the pytest data-quality tests at the end
 
@@ -28,6 +28,7 @@ BUILD_STEPS = [
     ("06_prepare_powerbi.py", "Prepare the Power BI tables"),
     ("07_build_powerbi_report.py", "Build the Power BI report (PBIP project)"),
     ("08_build_duckdb.py", "Build the DuckDB database and run the SQL queries"),
+    ("09_build_dashboard.py", "Build the web dashboard (docs/index.html)"),
 ]
 
 
