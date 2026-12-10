@@ -159,6 +159,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 05_build_charts.py    PNG and interactive HTML charts
 06_prepare_powerbi.py Power BI star schema, theme and expected values
 07_build_powerbi_report.py  Power BI report as a project (PBIP): model, DAX measures, 3 pages
+08_build_duckdb.py    DuckDB database and the SQL analysis queries
 ```
 
 ### Things that needed care
@@ -192,7 +193,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **151 `pytest` tests** cover the extraction, cleaning,
+These checks run as automated tests: **162 `pytest` tests** cover the extraction, cleaning,
 time handling, the Excel formulas, the charts, the Power BI tables and the Power BI report.
 
 ### Power BI report
@@ -209,6 +210,215 @@ Desktop (November 2026) and every measure was checked against
 To open it: [powerbi/Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip)
 → **Home → Refresh** (the data loads from this repository on GitHub). Details in
 [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md).
+
+### SQL analysis (DuckDB)
+
+`08_build_duckdb.py` also loads the processed tables into a DuckDB database (`data/tracker.duckdb`, a SQL database in a single file, rebuilt on every run). Five market questions are answered in SQL. Each query is in [sql/](sql/) and its result in [sql/results/](sql/results/); tests check every result against the figures validated above.
+
+**1. What is the weighted average contract price in each procurement, by technology?** Within each procurement, solar was cheaper than wind (LT2e-1) and battery storage cheaper than gas (E-LT1 and LT1).
+
+<details><summary>Query (<code>sql/q1_weighted_price_by_technology.sql</code>)</summary>
+
+```sql
+-- Question: what is the weighted average contract price in each procurement, by technology?
+-- IESO weights energy prices ($/MWh) by expected annual production (MWh) and capacity
+-- prices ($/MW-business day) by contract capacity (MW). The two units are never mixed.
+-- Projects without a price (Gichigami Wind, absent from the LT2e-1 price table) are left out.
+SELECT
+    procurement,
+    technology,
+    price_unit,
+    COUNT(*) AS projects,
+    CASE WHEN price_unit = '$/MWh' THEN 'expected MWh' ELSE 'contract MW' END AS weighted_by,
+    ROUND(SUM(price * price_weight) / SUM(price_weight), 2) AS weighted_avg_price
+FROM (
+    SELECT
+        *,
+        CASE
+            WHEN price_unit = '$/MWh' THEN expected_annual_production_mwh
+            ELSE contract_capacity_mw
+        END AS price_weight
+    FROM ieso_projects
+    WHERE price IS NOT NULL
+)
+GROUP BY procurement, round_order, technology, price_unit
+ORDER BY round_order, technology;
+```
+
+</details>
+
+| Procurement | Technology | Price unit | Projects | Weighted by | Weighted avg price |
+|---|---|---|---|---|---|
+| E-LT1 | Battery Storage | $/MW-business day | 15 | contract MW | 881.09 |
+| E-LT1 | Gas | $/MW-business day | 2 | contract MW | 1,093.22 |
+| LT1 | Battery Storage | $/MW-business day | 10 | contract MW | 672.32 |
+| LT1 | Gas | $/MW-business day | 2 | contract MW | 1,679.52 |
+| LT1 | Other | $/MW-business day | 1 | contract MW | 2,380.0 |
+| LT2e-1 | Solar | $/MWh | 12 | expected MWh | 86.71 |
+| LT2e-1 | Wind | $/MWh | 1 | expected MWh | 94.95 |
+| LT2c-1 | Battery Storage | $/MW-business day | 3 | contract MW | 563.48 |
+
+**2. How has the price of battery storage capacity changed from one procurement to the next?** Each round was cheaper than the one before: −23.7% from E-LT1 to LT1, then −16.2% to LT2c-1, or −36.0% in all.
+
+<details><summary>Query (<code>sql/q2_storage_price_trend.sql</code>)</summary>
+
+```sql
+-- Question: how has the price of battery storage capacity changed from one procurement to the next?
+-- Prices are in $/MW-business day, weighted by contract capacity (MW), as IESO does.
+WITH by_round AS (
+    SELECT
+        procurement,
+        round_order,
+        COUNT(*) AS projects,
+        SUM(contract_capacity_mw) AS contract_mw,
+        SUM(price * contract_capacity_mw) / SUM(contract_capacity_mw) AS avg_price
+    FROM ieso_projects
+    WHERE technology = 'Battery Storage' AND price IS NOT NULL
+    GROUP BY procurement, round_order
+)
+SELECT
+    procurement,
+    projects,
+    ROUND(contract_mw, 1) AS contract_mw,
+    ROUND(avg_price, 2) AS weighted_avg_price,
+    ROUND(100 * (avg_price / LAG(avg_price) OVER (ORDER BY round_order) - 1), 1)
+        AS change_vs_previous_round_pct,
+    ROUND(100 * (avg_price / FIRST_VALUE(avg_price) OVER (ORDER BY round_order) - 1), 1)
+        AS change_vs_e_lt1_pct
+FROM by_round
+ORDER BY round_order;
+```
+
+</details>
+
+| Procurement | Projects | Contract MW | Weighted avg price ($/MW-business day) | Change vs previous round (%) | Change vs E-LT1 (%) |
+|---|---|---|---|---|---|
+| E-LT1 | 15 | 881.7 | 881.09 | n/a | 0.0 |
+| LT1 | 10 | 1,784.2 | 672.32 | −23.7 | −23.7 |
+| LT2c-1 | 3 | 640.0 | 563.48 | −16.2 | −36.0 |
+
+**3. How many hours a year does Alberta's pool price sit at $0, or rise above $500/MWh?** Hours at $0 rose from 0.5% of the year to 11.6%, while hours above $500 fell from 6.9% to 1.1%.
+
+<details><summary>Query (<code>sql/q3_extreme_price_hours.sql</code>)</summary>
+
+```sql
+-- Question: how many hours a year does Alberta's pool price sit at $0, or rise above $500/MWh?
+-- The price floor is $0/MWh, so "at $0" means a price of $0 or less. 2026 covers January to November.
+SELECT
+    YEAR(date) AS year,
+    STRFTIME(MIN(date), '%b') || '–' || STRFTIME(MAX(date), '%b') AS months,
+    COUNT(*) AS hours,
+    COUNT(*) FILTER (WHERE pool_price_cad_mwh <= 0) AS hours_at_0,
+    ROUND(100 * COUNT(*) FILTER (WHERE pool_price_cad_mwh <= 0) / COUNT(*), 1) AS share_at_0_pct,
+    COUNT(*) FILTER (WHERE pool_price_cad_mwh > 500) AS hours_above_500,
+    ROUND(100 * COUNT(*) FILTER (WHERE pool_price_cad_mwh > 500) / COUNT(*), 1)
+        AS share_above_500_pct
+FROM aeso_hourly
+GROUP BY YEAR(date)
+ORDER BY year;
+```
+
+</details>
+
+| Year | Months | Hours | Hours at $0 | Share at $0 (%) | Hours above $500 | Share above $500 (%) |
+|---|---|---|---|---|---|---|
+| 2023 | Jan–Dec | 8,760 | 47 | 0.5 | 606 | 6.9 |
+| 2024 | Jan–Dec | 8,784 | 376 | 4.3 | 195 | 2.2 |
+| 2025 | Jan–Dec | 8,760 | 713 | 8.1 | 138 | 1.6 |
+| 2026 | Jan–Nov | 8,015 | 927 | 11.6 | 85 | 1.1 |
+
+**4. How much more are evening hours worth than the average hour, and is the gap changing?** Evening hours (beginning 17:00 to 20:00) were worth 1.7 to 2.1 times the average hour. The most expensive hour moved from 17:00 to 19:00, and 03:00 was always the cheapest.
+
+<details><summary>Query (<code>sql/q4_evening_premium.sql</code>)</summary>
+
+```sql
+-- Question: how much more are evening hours worth than the average hour, and is the gap changing?
+-- Evening = hours beginning 17:00 to 20:00, Alberta time. The hour is read from the local
+-- timestamp (for example "2023-01-01 17:00:00-07:00" -> 17).
+WITH hourly AS (
+    SELECT
+        YEAR(date) AS year,
+        CAST(SUBSTR(datetime, 12, 2) AS INTEGER) AS hour_beginning,
+        pool_price_cad_mwh AS price
+    FROM aeso_hourly
+),
+by_hour AS (
+    SELECT year, hour_beginning, AVG(price) AS avg_price
+    FROM hourly
+    GROUP BY year, hour_beginning
+)
+SELECT
+    h.year,
+    ROUND(AVG(h.price), 2) AS avg_price,
+    ROUND(AVG(h.price) FILTER (WHERE h.hour_beginning BETWEEN 17 AND 20), 2) AS evening_avg_price,
+    ROUND(AVG(h.price) FILTER (WHERE h.hour_beginning BETWEEN 17 AND 20) / AVG(h.price), 1)
+        AS evening_to_average_ratio,
+    (SELECT ARG_MAX(b.hour_beginning, b.avg_price) FROM by_hour b WHERE b.year = h.year)
+        AS most_expensive_hour,
+    (SELECT ARG_MIN(b.hour_beginning, b.avg_price) FROM by_hour b WHERE b.year = h.year)
+        AS cheapest_hour
+FROM hourly h
+GROUP BY h.year
+ORDER BY h.year;
+```
+
+</details>
+
+| Year | Avg price ($/MWh) | Evening avg price ($/MWh) | Evening ÷ average | Most expensive hour (beginning) | Cheapest hour (beginning) |
+|---|---|---|---|---|---|
+| 2023 | 133.63 | 228.89 | 1.7 | 17 | 3 |
+| 2024 | 62.78 | 112.37 | 1.8 | 18 | 3 |
+| 2025 | 43.68 | 92.32 | 2.1 | 19 | 3 |
+| 2026 | 33.84 | 68.71 | 2.0 | 19 | 3 |
+
+**5. Did Alberta's pool price fall while demand grew?** Yes. The average price fell every year (−53.0%, −30.4%, −23.3%) while average demand grew by 2.0% to 2.8% a year.
+
+<details><summary>Query (<code>sql/q5_price_vs_demand.sql</code>)</summary>
+
+```sql
+-- Question: did Alberta's pool price fall while demand grew?
+-- Each year is compared with the same months of the year before, so 2026 (January to
+-- November) is compared with January to November 2025, not with the whole of 2025.
+WITH hourly AS (
+    SELECT
+        YEAR(date) AS year,
+        MONTH(date) AS month,
+        pool_price_cad_mwh AS price,
+        ail_demand_mw AS demand
+    FROM aeso_hourly
+),
+yearly AS (
+    SELECT year, MAX(month) AS last_month, AVG(price) AS avg_price, AVG(demand) AS avg_demand
+    FROM hourly
+    GROUP BY year
+),
+year_before AS (
+    -- the previous year, cut to the months the current year covers
+    SELECT y.year, AVG(h.price) AS avg_price, AVG(h.demand) AS avg_demand
+    FROM yearly y
+    JOIN hourly h ON h.year = y.year - 1 AND h.month <= y.last_month
+    GROUP BY y.year
+)
+SELECT
+    y.year,
+    ROUND(y.avg_price, 2) AS avg_price,
+    ROUND(b.avg_price, 2) AS same_months_year_before_price,
+    ROUND(100 * (y.avg_price / b.avg_price - 1), 1) AS price_change_pct,
+    CAST(ROUND(y.avg_demand) AS INTEGER) AS avg_demand_mw,
+    ROUND(100 * (y.avg_demand / b.avg_demand - 1), 1) AS demand_change_pct
+FROM yearly y
+LEFT JOIN year_before b USING (year)
+ORDER BY y.year;
+```
+
+</details>
+
+| Year | Avg price ($/MWh) | Same months, year before ($/MWh) | Price change (%) | Avg demand (MW) | Demand change (%) |
+|---|---|---|---|---|---|
+| 2023 | 133.63 | n/a | n/a | 9,851 | n/a |
+| 2024 | 62.78 | 133.63 | −53.0 | 10,112 | 2.7 |
+| 2025 | 43.68 | 62.78 | −30.4 | 10,316 | 2.0 |
+| 2026 | 33.84 | 44.11 | −23.3 | 10,490 | 2.8 |
 
 ---
 
@@ -237,6 +447,7 @@ To open it: [powerbi/Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_T
 | Excel workbook | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx): summary, project tables, pivot by technology, AESO monthly, sources | Excel |
 | Charts | [outputs/charts/png/](outputs/charts/png/) (static), [outputs/charts/html/](outputs/charts/html/) (interactive) | Image viewer, browser |
 | Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip): the 3-page report; [powerbi/tables/](powerbi/tables/): star-schema tables; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (DAX measures); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [screenshots](powerbi/screenshots/) | Power BI Desktop |
+| SQL | [sql/](sql/): 5 analysis queries; [sql/results/](sql/results/): their results; `data/tracker.duckdb` (built locally) | DuckDB, any SQL tool |
 
 ---
 
@@ -252,7 +463,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 151 data-quality tests
+pytest                 # run the 162 data-quality tests
 python run_all.py --test   # both in one step
 ```
 
@@ -271,12 +482,13 @@ changes.
 data/raw/            original files, never edited (ieso/, aeso/)
 data/processed/      clean CSVs and data-quality reports
 data/SOURCES.md      every source: URL, publisher, date accessed
-scripts/             numbered pipeline scripts (00 to 07)
+scripts/             numbered pipeline scripts (00 to 08)
 notebooks/           exploration notebooks
 tests/               pytest data-quality tests
 outputs/excel/       Excel workbook
 outputs/charts/      PNG and HTML charts
 powerbi/             Power BI report (.pbip), tables, theme, guide and screenshots
+sql/                 SQL analysis queries (DuckDB) and their results
 run_all.py           rebuilds everything in order
 ```
 

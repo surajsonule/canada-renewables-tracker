@@ -20,5 +20,9 @@ Thumbs.db
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 
+# --- DuckDB database: rebuilt by scripts/08_build_duckdb.py (query results are in sql/results/) ---
+data/tracker.duckdb
+data/tracker.duckdb.wal
+
 # NOTE: data/raw/ IS committed on purpose (small, public files; makes the
 # project reproducible even if the source websites change).

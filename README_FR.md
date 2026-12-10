@@ -175,6 +175,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 05_build_charts.py    graphiques PNG et HTML interactifs
 06_prepare_powerbi.py schéma en étoile Power BI, thème et valeurs attendues
 07_build_powerbi_report.py  rapport Power BI sous forme de projet (PBIP) : modèle, mesures DAX, 3 pages
+08_build_duckdb.py    base de données DuckDB et requêtes d'analyse SQL
 ```
 
 ### Points délicats
@@ -212,7 +213,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **151 tests `pytest`** couvrent l'extraction, le
+Ces vérifications sont automatisées : **162 tests `pytest`** couvrent l'extraction, le
 nettoyage, le traitement de l'heure, les formules Excel, les graphiques, les tables Power BI
 et le rapport Power BI.
 
@@ -230,6 +231,215 @@ Power BI (PBIP) : le modèle de données en TMDL et les pages en PBIR, deux for
 Pour l'ouvrir : [powerbi/Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip)
 → **Accueil → Actualiser** (*Home → Refresh*; les données sont chargées depuis ce dépôt
 GitHub). Détails dans [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (en anglais).
+
+### Analyse SQL (DuckDB)
+
+`08_build_duckdb.py` charge aussi les tables traitées dans une base de données DuckDB (`data/tracker.duckdb`, une base SQL contenue dans un seul fichier, reconstruite à chaque exécution). Cinq questions sur le marché reçoivent une réponse en SQL. Chaque requête est dans [sql/](sql/) et son résultat dans [sql/results/](sql/results/); des tests comparent chaque résultat aux chiffres validés ci-dessus.
+
+**1. Quel est le prix contractuel moyen pondéré de chaque approvisionnement, par technologie?** Dans chaque approvisionnement, le solaire coûte moins cher que l'éolien (LT2e-1) et le stockage par batteries moins cher que le gaz (E-LT1 et LT1).
+
+<details><summary>Requête (<code>sql/q1_weighted_price_by_technology.sql</code>)</summary>
+
+```sql
+-- Question: what is the weighted average contract price in each procurement, by technology?
+-- IESO weights energy prices ($/MWh) by expected annual production (MWh) and capacity
+-- prices ($/MW-business day) by contract capacity (MW). The two units are never mixed.
+-- Projects without a price (Gichigami Wind, absent from the LT2e-1 price table) are left out.
+SELECT
+    procurement,
+    technology,
+    price_unit,
+    COUNT(*) AS projects,
+    CASE WHEN price_unit = '$/MWh' THEN 'expected MWh' ELSE 'contract MW' END AS weighted_by,
+    ROUND(SUM(price * price_weight) / SUM(price_weight), 2) AS weighted_avg_price
+FROM (
+    SELECT
+        *,
+        CASE
+            WHEN price_unit = '$/MWh' THEN expected_annual_production_mwh
+            ELSE contract_capacity_mw
+        END AS price_weight
+    FROM ieso_projects
+    WHERE price IS NOT NULL
+)
+GROUP BY procurement, round_order, technology, price_unit
+ORDER BY round_order, technology;
+```
+
+</details>
+
+| Approvisionnement | Technologie | Unité de prix | Projets | Pondéré par | Prix moyen pondéré |
+|---|---|---|---|---|---|
+| E-LT1 | Stockage par batteries | $/MW-jour ouvrable | 15 | MW contractuels | 881,09 |
+| E-LT1 | Gaz | $/MW-jour ouvrable | 2 | MW contractuels | 1 093,22 |
+| LT1 | Stockage par batteries | $/MW-jour ouvrable | 10 | MW contractuels | 672,32 |
+| LT1 | Gaz | $/MW-jour ouvrable | 2 | MW contractuels | 1 679,52 |
+| LT1 | Autre | $/MW-jour ouvrable | 1 | MW contractuels | 2 380,0 |
+| LT2e-1 | Solaire | $/MWh | 12 | MWh prévus | 86,71 |
+| LT2e-1 | Éolien | $/MWh | 1 | MWh prévus | 94,95 |
+| LT2c-1 | Stockage par batteries | $/MW-jour ouvrable | 3 | MW contractuels | 563,48 |
+
+**2. Comment le prix de la capacité de stockage par batteries a-t-il évolué d'un approvisionnement à l'autre?** Chaque approvisionnement a été moins cher que le précédent : −23,7 % de E-LT1 à LT1, puis −16,2 % jusqu'à LT2c-1, soit −36,0 % au total.
+
+<details><summary>Requête (<code>sql/q2_storage_price_trend.sql</code>)</summary>
+
+```sql
+-- Question: how has the price of battery storage capacity changed from one procurement to the next?
+-- Prices are in $/MW-business day, weighted by contract capacity (MW), as IESO does.
+WITH by_round AS (
+    SELECT
+        procurement,
+        round_order,
+        COUNT(*) AS projects,
+        SUM(contract_capacity_mw) AS contract_mw,
+        SUM(price * contract_capacity_mw) / SUM(contract_capacity_mw) AS avg_price
+    FROM ieso_projects
+    WHERE technology = 'Battery Storage' AND price IS NOT NULL
+    GROUP BY procurement, round_order
+)
+SELECT
+    procurement,
+    projects,
+    ROUND(contract_mw, 1) AS contract_mw,
+    ROUND(avg_price, 2) AS weighted_avg_price,
+    ROUND(100 * (avg_price / LAG(avg_price) OVER (ORDER BY round_order) - 1), 1)
+        AS change_vs_previous_round_pct,
+    ROUND(100 * (avg_price / FIRST_VALUE(avg_price) OVER (ORDER BY round_order) - 1), 1)
+        AS change_vs_e_lt1_pct
+FROM by_round
+ORDER BY round_order;
+```
+
+</details>
+
+| Approvisionnement | Projets | MW contractuels | Prix moyen pondéré ($/MW-jour ouvrable) | Variation par rapport au précédent (%) | Variation par rapport à E-LT1 (%) |
+|---|---|---|---|---|---|
+| E-LT1 | 15 | 881,7 | 881,09 | s.o. | 0,0 |
+| LT1 | 10 | 1 784,2 | 672,32 | −23,7 | −23,7 |
+| LT2c-1 | 3 | 640,0 | 563,48 | −16,2 | −36,0 |
+
+**3. Combien d'heures par année le prix du pool en Alberta est-il à 0 $, ou au-dessus de 500 $/MWh?** Les heures à 0 $ sont passées de 0,5 % à 11,6 % de l'année, et les heures à plus de 500 $ de 6,9 % à 1,1 %.
+
+<details><summary>Requête (<code>sql/q3_extreme_price_hours.sql</code>)</summary>
+
+```sql
+-- Question: how many hours a year does Alberta's pool price sit at $0, or rise above $500/MWh?
+-- The price floor is $0/MWh, so "at $0" means a price of $0 or less. 2026 covers January to November.
+SELECT
+    YEAR(date) AS year,
+    STRFTIME(MIN(date), '%b') || '–' || STRFTIME(MAX(date), '%b') AS months,
+    COUNT(*) AS hours,
+    COUNT(*) FILTER (WHERE pool_price_cad_mwh <= 0) AS hours_at_0,
+    ROUND(100 * COUNT(*) FILTER (WHERE pool_price_cad_mwh <= 0) / COUNT(*), 1) AS share_at_0_pct,
+    COUNT(*) FILTER (WHERE pool_price_cad_mwh > 500) AS hours_above_500,
+    ROUND(100 * COUNT(*) FILTER (WHERE pool_price_cad_mwh > 500) / COUNT(*), 1)
+        AS share_above_500_pct
+FROM aeso_hourly
+GROUP BY YEAR(date)
+ORDER BY year;
+```
+
+</details>
+
+| Année | Mois | Heures | Heures à 0 $ | Part à 0 $ (%) | Heures à plus de 500 $ | Part à plus de 500 $ (%) |
+|---|---|---|---|---|---|---|
+| 2023 | janv.–déc. | 8 760 | 47 | 0,5 | 606 | 6,9 |
+| 2024 | janv.–déc. | 8 784 | 376 | 4,3 | 195 | 2,2 |
+| 2025 | janv.–déc. | 8 760 | 713 | 8,1 | 138 | 1,6 |
+| 2026 | janv.–nov. | 8 015 | 927 | 11,6 | 85 | 1,1 |
+
+**4. Combien les heures du soir valent-elles de plus que l'heure moyenne, et l'écart change-t-il?** Les heures du soir (commençant entre 17 h et 20 h) ont valu de 1,7 à 2,1 fois l'heure moyenne. L'heure la plus chère est passée de 17 h à 19 h, et 3 h a toujours été la moins chère.
+
+<details><summary>Requête (<code>sql/q4_evening_premium.sql</code>)</summary>
+
+```sql
+-- Question: how much more are evening hours worth than the average hour, and is the gap changing?
+-- Evening = hours beginning 17:00 to 20:00, Alberta time. The hour is read from the local
+-- timestamp (for example "2023-01-01 17:00:00-07:00" -> 17).
+WITH hourly AS (
+    SELECT
+        YEAR(date) AS year,
+        CAST(SUBSTR(datetime, 12, 2) AS INTEGER) AS hour_beginning,
+        pool_price_cad_mwh AS price
+    FROM aeso_hourly
+),
+by_hour AS (
+    SELECT year, hour_beginning, AVG(price) AS avg_price
+    FROM hourly
+    GROUP BY year, hour_beginning
+)
+SELECT
+    h.year,
+    ROUND(AVG(h.price), 2) AS avg_price,
+    ROUND(AVG(h.price) FILTER (WHERE h.hour_beginning BETWEEN 17 AND 20), 2) AS evening_avg_price,
+    ROUND(AVG(h.price) FILTER (WHERE h.hour_beginning BETWEEN 17 AND 20) / AVG(h.price), 1)
+        AS evening_to_average_ratio,
+    (SELECT ARG_MAX(b.hour_beginning, b.avg_price) FROM by_hour b WHERE b.year = h.year)
+        AS most_expensive_hour,
+    (SELECT ARG_MIN(b.hour_beginning, b.avg_price) FROM by_hour b WHERE b.year = h.year)
+        AS cheapest_hour
+FROM hourly h
+GROUP BY h.year
+ORDER BY h.year;
+```
+
+</details>
+
+| Année | Prix moyen ($/MWh) | Prix moyen du soir ($/MWh) | Soir ÷ moyenne | Heure la plus chère (début) | Heure la moins chère (début) |
+|---|---|---|---|---|---|
+| 2023 | 133,63 | 228,89 | 1,7 | 17 | 3 |
+| 2024 | 62,78 | 112,37 | 1,8 | 18 | 3 |
+| 2025 | 43,68 | 92,32 | 2,1 | 19 | 3 |
+| 2026 | 33,84 | 68,71 | 2,0 | 19 | 3 |
+
+**5. Le prix du pool en Alberta a-t-il baissé pendant que la demande augmentait?** Oui. Le prix moyen a baissé chaque année (−53,0 %, −30,4 %, −23,3 %), alors que la demande moyenne a augmenté de 2,0 % à 2,8 % par année.
+
+<details><summary>Requête (<code>sql/q5_price_vs_demand.sql</code>)</summary>
+
+```sql
+-- Question: did Alberta's pool price fall while demand grew?
+-- Each year is compared with the same months of the year before, so 2026 (January to
+-- November) is compared with January to November 2025, not with the whole of 2025.
+WITH hourly AS (
+    SELECT
+        YEAR(date) AS year,
+        MONTH(date) AS month,
+        pool_price_cad_mwh AS price,
+        ail_demand_mw AS demand
+    FROM aeso_hourly
+),
+yearly AS (
+    SELECT year, MAX(month) AS last_month, AVG(price) AS avg_price, AVG(demand) AS avg_demand
+    FROM hourly
+    GROUP BY year
+),
+year_before AS (
+    -- the previous year, cut to the months the current year covers
+    SELECT y.year, AVG(h.price) AS avg_price, AVG(h.demand) AS avg_demand
+    FROM yearly y
+    JOIN hourly h ON h.year = y.year - 1 AND h.month <= y.last_month
+    GROUP BY y.year
+)
+SELECT
+    y.year,
+    ROUND(y.avg_price, 2) AS avg_price,
+    ROUND(b.avg_price, 2) AS same_months_year_before_price,
+    ROUND(100 * (y.avg_price / b.avg_price - 1), 1) AS price_change_pct,
+    CAST(ROUND(y.avg_demand) AS INTEGER) AS avg_demand_mw,
+    ROUND(100 * (y.avg_demand / b.avg_demand - 1), 1) AS demand_change_pct
+FROM yearly y
+LEFT JOIN year_before b USING (year)
+ORDER BY y.year;
+```
+
+</details>
+
+| Année | Prix moyen ($/MWh) | Mêmes mois, année précédente ($/MWh) | Variation du prix (%) | Demande moyenne (MW) | Variation de la demande (%) |
+|---|---|---|---|---|---|
+| 2023 | 133,63 | s.o. | s.o. | 9 851 | s.o. |
+| 2024 | 62,78 | 133,63 | −53,0 | 10 112 | 2,7 |
+| 2025 | 43,68 | 62,78 | −30,4 | 10 316 | 2,0 |
+| 2026 | 33,84 | 44,11 | −23,3 | 10 490 | 2,8 |
 
 ---
 
@@ -258,6 +468,7 @@ GitHub). Détails dans [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (en anglai
 | Classeur Excel | [outputs/excel/Canada_Renewables_Tracker.xlsx](outputs/excel/Canada_Renewables_Tracker.xlsx) : synthèse, tableaux des projets, tableau croisé par technologie, AESO mensuel, sources | Excel |
 | Graphiques | [outputs/charts/png/](outputs/charts/png/) (statiques), [outputs/charts/html/](outputs/charts/html/) (interactifs) | Visionneuse d'images, navigateur |
 | Power BI | [Canada_Renewables_Tracker.pbip](powerbi/Canada_Renewables_Tracker.pbip) : le rapport de 3 pages; [powerbi/tables/](powerbi/tables/) : tables en schéma en étoile; [POWER_BI_GUIDE.md](powerbi/POWER_BI_GUIDE.md) (mesures DAX); [EXPECTED_VALUES.md](powerbi/EXPECTED_VALUES.md); [captures d'écran](powerbi/screenshots/) | Power BI Desktop |
+| SQL | [sql/](sql/) : 5 requêtes d'analyse; [sql/results/](sql/results/) : leurs résultats; `data/tracker.duckdb` (construite localement) | DuckDB, tout outil SQL |
 
 ---
 
@@ -273,7 +484,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 151 tests de qualité des données
+pytest                 # exécute les 162 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 
@@ -293,12 +504,13 @@ octet : `git status` n'affiche donc que les vrais changements.
 data/raw/            fichiers originaux, jamais modifiés (ieso/, aeso/)
 data/processed/      CSV propres et rapports sur la qualité des données
 data/SOURCES.md      chaque source : adresse, éditeur, date de consultation
-scripts/             scripts numérotés de la chaîne de traitement (00 à 07)
+scripts/             scripts numérotés de la chaîne de traitement (00 à 08)
 notebooks/           carnets Jupyter d'exploration
 tests/               tests pytest de qualité des données
 outputs/excel/       classeur Excel
 outputs/charts/      graphiques PNG et HTML
 powerbi/             rapport Power BI (.pbip), tables, thème, guide et captures d'écran
+sql/                 requêtes d'analyse SQL (DuckDB) et leurs résultats
 run_all.py           reconstruit tout, dans l'ordre
 ```
 

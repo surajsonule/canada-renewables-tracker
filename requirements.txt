@@ -7,6 +7,7 @@ pdfplumber==0.11.11   # read tables out of the IESO PDF files
 openpyxl==3.1.5       # write and format the Excel workbook
 matplotlib==3.11.2    # static PNG charts
 plotly==7.2.0         # interactive HTML charts
+duckdb==2.0.1         # SQL database in one file (sql/ queries)
 requests==2.34.2      # download files from the web
 tzdata==2026.6        # time zone rules (IANA 2026f). MUST include Alberta's move to
                       # year-round UTC-6 on 2026-11-01, or AESO times after that are wrong

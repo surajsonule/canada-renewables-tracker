@@ -18,7 +18,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Folders written by the scripts, and the text file types inside them
-GENERATED_DIRS = ["data/processed", "outputs/charts/html", "powerbi"]
+GENERATED_DIRS = ["data/processed", "outputs/charts/html", "powerbi", "sql/results"]
 TEXT_SUFFIXES = {".csv", ".json", ".md", ".html", ".tmdl", ".pbip", ".pbir", ".pbism"}
 
 # Hand-written documents (paths in links are relative to each document's folder)

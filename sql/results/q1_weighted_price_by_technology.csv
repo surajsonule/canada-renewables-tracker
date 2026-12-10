@@ -1,0 +1,9 @@
+procurement,technology,price_unit,projects,weighted_by,weighted_avg_price
+E-LT1,Battery Storage,$/MW-business day,15,contract MW,881.09
+E-LT1,Gas,$/MW-business day,2,contract MW,1093.22
+LT1,Battery Storage,$/MW-business day,10,contract MW,672.32
+LT1,Gas,$/MW-business day,2,contract MW,1679.52
+LT1,Other,$/MW-business day,1,contract MW,2380.0
+LT2e-1,Solar,$/MWh,12,expected MWh,86.71
+LT2e-1,Wind,$/MWh,1,expected MWh,94.95
+LT2c-1,Battery Storage,$/MW-business day,3,contract MW,563.48

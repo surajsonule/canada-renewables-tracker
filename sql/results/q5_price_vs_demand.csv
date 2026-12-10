@@ -1,0 +1,5 @@
+year,avg_price,same_months_year_before_price,price_change_pct,avg_demand_mw,demand_change_pct
+2023,133.63,,,9851,
+2024,62.78,133.63,-53.0,10112,2.7
+2025,43.68,62.78,-30.4,10316,2.0
+2026,33.84,44.11,-23.3,10490,2.8
