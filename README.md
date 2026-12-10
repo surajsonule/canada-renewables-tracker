@@ -196,7 +196,7 @@ The raw files are committed in `data/raw/` and never edited. Every file is liste
 | LT2c-1 storage price vs E-LT1 and LT1 | 36% and 16% lower | IESO: 36% and 16% lower |
 | AESO annual average pool price 2023 and 2024 | $133.63 and $62.78/MWh | Same (AESO 2024 Annual Market Statistics) |
 
-These checks run as automated tests: **171 `pytest` tests** cover the extraction, cleaning,
+These checks run as automated tests: **172 `pytest` tests** cover the extraction, cleaning,
 time handling, the Excel formulas, the charts, the Power BI tables and the Power BI report.
 
 ### Power BI report
@@ -441,7 +441,37 @@ ORDER BY y.year;
 
 ---
 
-## 6. Outputs
+## 6. Roadmap
+
+The tracker covers two markets from published files, refreshed by hand. The next steps
+make the data fresher, explain the price trends rather than only describe them, and widen
+the coverage to more provinces.
+
+**Fresher data**
+- **Monthly automatic refresh:** a scheduled GitHub Actions workflow downloads the latest
+  AESO prices, rebuilds every output and runs the tests. The tracker stays current, and a
+  failed check stops a faulty update from being published.
+- **Live AESO data through its API:** reading prices from AESO's public API instead of the
+  historical report removes the download step and allows updates more often than monthly.
+- **App with on-demand refresh:** a small app fetches the latest AESO prices when the user
+  asks and updates the charts, with no need to run the pipeline locally.
+
+**Deeper analysis**
+- **Supply-side data:** AESO generation by fuel type and AESO's connection project list
+  show how much wind, solar and storage has come online and how much is still waiting to
+  connect. They test how far new supply explains the fall in Alberta pool prices.
+
+**Wider coverage**
+- **Hydro-Québec and BC Hydro procurements:** adding their calls for tenders and calls for
+  power allows the same price and technology comparisons across Ontario, Quebec and
+  British Columbia.
+- **Map of procured project locations:** placing each project by municipality and zone
+  shows where new capacity is being built and how it is spread across Ontario's
+  electrical zones.
+
+---
+
+## 7. Outputs
 
 | Output | Where | Open with |
 |---|---|---|
@@ -455,7 +485,7 @@ ORDER BY y.year;
 
 ---
 
-## 7. How to run
+## 8. How to run
 
 Requirements: Python 3.11 or later and Git. The commands are for Windows PowerShell.
 
@@ -467,7 +497,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # rebuild all processed data and outputs from data/raw/
-pytest                 # run the 171 data-quality tests
+pytest                 # run the 172 data-quality tests
 python run_all.py --test   # both in one step
 ```
 
@@ -480,7 +510,7 @@ changes.
 
 ---
 
-## 8. Project structure
+## 9. Project structure
 
 ```
 data/raw/            original files, never edited (ieso/, aeso/)
@@ -502,7 +532,7 @@ checked with Ruff.
 
 ---
 
-## 9. Licence and data terms
+## 10. Licence and data terms
 
 - **Code** (scripts, tests, notebooks): MIT licence, see [LICENSE](LICENSE).
 - **Data**: the files in `data/raw/`, and data derived from them, belong to their

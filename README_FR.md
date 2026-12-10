@@ -216,7 +216,7 @@ fichier est répertorié dans [data/SOURCES.md](data/SOURCES.md).
 | Prix du stockage LT2c-1 par rapport à E-LT1 et à LT1 | Inférieur de 36 % et de 16 % | SIERE : inférieur de 36 % et de 16 % |
 | Prix moyen annuel du pool AESO, 2023 et 2024 | 133,63 $ et 62,78 $/MWh | Identique (AESO, 2024 Annual Market Statistics) |
 
-Ces vérifications sont automatisées : **171 tests `pytest`** couvrent l'extraction, le
+Ces vérifications sont automatisées : **172 tests `pytest`** couvrent l'extraction, le
 nettoyage, le traitement de l'heure, les formules Excel, les graphiques, les tables Power BI
 et le rapport Power BI.
 
@@ -462,7 +462,41 @@ ORDER BY y.year;
 
 ---
 
-## 6. Livrables
+## 6. Feuille de route
+
+Le suivi couvre deux marchés à partir de fichiers publiés, mis à jour manuellement. Les
+prochaines étapes rendent les données plus fraîches, expliquent les tendances de prix au
+lieu de seulement les décrire et élargissent la couverture à d'autres provinces.
+
+**Des données plus fraîches**
+- **Mise à jour mensuelle automatique :** un flux de travail GitHub Actions planifié
+  télécharge les derniers prix de l'AESO, reconstruit tous les livrables et exécute les
+  tests. Le suivi reste à jour, et une vérification qui échoue empêche la publication
+  d'une mise à jour erronée.
+- **Données de l'AESO en direct par son API :** lire les prix dans l'API publique de
+  l'AESO plutôt que dans le rapport historique supprime l'étape de téléchargement et
+  permet des mises à jour plus fréquentes que mensuelles.
+- **Application à mise à jour sur demande :** une petite application obtient les derniers
+  prix de l'AESO lorsque l'utilisateur le demande et met les graphiques à jour, sans
+  exécuter la chaîne de traitement localement.
+
+**Une analyse plus poussée**
+- **Données sur l'offre :** la production de l'AESO par type de combustible et sa liste
+  des projets de raccordement montrent la puissance éolienne, solaire et de stockage déjà
+  mise en service et celle qui attend encore son raccordement. Elles vérifient dans quelle
+  mesure la nouvelle offre explique la baisse des prix du pool en Alberta.
+
+**Une couverture élargie**
+- **Approvisionnements d'Hydro-Québec et de BC Hydro :** ajouter leurs appels d'offres
+  permet les mêmes comparaisons de prix et de technologies entre l'Ontario, le Québec et
+  la Colombie-Britannique.
+- **Carte de l'emplacement des projets retenus :** situer chaque projet par municipalité
+  et par zone montre où la nouvelle capacité se construit et comment elle se répartit
+  entre les zones électriques de l'Ontario.
+
+---
+
+## 7. Livrables
 
 | Livrable | Emplacement | Ouvrir avec |
 |---|---|---|
@@ -476,7 +510,7 @@ ORDER BY y.year;
 
 ---
 
-## 7. Exécution
+## 8. Exécution
 
 Prérequis : Python 3.11 ou plus récent, et Git. Les commandes s'appliquent à Windows PowerShell.
 
@@ -488,7 +522,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 
 python run_all.py      # reconstruit toutes les données traitées et les livrables à partir de data/raw/
-pytest                 # exécute les 171 tests de qualité des données
+pytest                 # exécute les 172 tests de qualité des données
 python run_all.py --test   # les deux en une seule étape
 ```
 
@@ -502,7 +536,7 @@ octet : `git status` n'affiche donc que les vrais changements.
 
 ---
 
-## 8. Structure du projet
+## 9. Structure du projet
 
 ```
 data/raw/            fichiers originaux, jamais modifiés (ieso/, aeso/)
@@ -524,7 +558,7 @@ est vérifié avec Ruff.
 
 ---
 
-## 9. Licence et conditions d'utilisation des données
+## 10. Licence et conditions d'utilisation des données
 
 - **Code** (scripts, tests, carnets) : licence MIT, voir [LICENSE](LICENSE).
 - **Données** : les fichiers de `data/raw/` et les données qui en sont tirées appartiennent à

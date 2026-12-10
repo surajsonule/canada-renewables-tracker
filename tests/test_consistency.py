@@ -92,3 +92,21 @@ def test_document_links_exist(document):
             continue
         local = target.split("#")[0]  # drop a #section anchor
         assert (path.parent / local).exists(), f"{document}: broken link {target}"
+
+
+def roadmap_items(document: str, heading: str) -> list[str]:
+    """The bold item names in the Roadmap section of one README."""
+    text = (PROJECT_ROOT / document).read_text(encoding="utf-8")
+    section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+    return re.findall(r"^- \*\*(.+?)\s*:\*\*", section, flags=re.M)
+
+
+def test_roadmap_matches_in_both_readmes_and_has_no_dates():
+    english = roadmap_items("README.md", "## 6. Roadmap")
+    french = roadmap_items("README_FR.md", "## 6. Feuille de route")
+    assert len(english) == len(french) == 6, (english, french)
+    for document, heading in [("README.md", "## 6. Roadmap"), ("README_FR.md", "## 6. Feuille")]:
+        text = (PROJECT_ROOT / document).read_text(encoding="utf-8")
+        section = text.split(heading, 1)[1].split("\n## ", 1)[0]
+        # A plan, not a schedule: no years, quarters or deadlines
+        assert not re.search(r"\b20\d\d\b|\bQ[1-4]\b|deadline|by the end|échéance", section)
